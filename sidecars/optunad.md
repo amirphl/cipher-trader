@@ -2,7 +2,7 @@
 
 ## Scope
 
-Provide Optuna study, trial, sampler, pruner, and persistence semantics while C++ workers perform all backtests. Python never enters a research worker or trading process.
+Provide Optuna study, trial, sampler, pruner, and persistence semantics while Rust workers perform all backtests. Python never enters a research worker or trading process.
 
 ## Protocol
 
