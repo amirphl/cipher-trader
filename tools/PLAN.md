@@ -4,4 +4,4 @@ Tools are explicit operator/developer utilities, not runtime dependencies. Plann
 
 Every tool has dry-run where mutation/destruction is possible, explicit input/output roots, machine-readable output, exit codes, bounded resource use, redaction, and version/build identity. Destructive database/data operations require exact scope and confirmation outside automated migration contexts.
 
-Bootstrap reports compiler, CMake, Ninja, Conan, platform SDK, and install guidance for Arch/Ubuntu/macOS. It does not install packages. Tool tests use temporary directories/databases and corrupted/adversarial inputs.
+Bootstrap reports Rust, Cargo, rustfmt, Clippy, Python, and installation guidance for Arch/Ubuntu/macOS. It does not install packages. Tool tests use temporary directories/databases and corrupted/adversarial inputs.
