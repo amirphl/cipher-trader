@@ -2,11 +2,11 @@
 
 ## Responsibility
 
-Provide reusable asynchronous delivery primitives: I/O runtime ownership, DNS/TCP/TLS, connection pools, proxies where approved, deadlines/cancellation, reconnect, rate limiting, streaming, bounded message transport and backpressure. `protocols` owns HTTP/WebSocket/FIX/EVM/binary framing and codecs.
+Provide reusable asynchronous delivery primitives: Tokio runtime ownership, DNS/TCP/TLS, connection pools, proxies where approved, deadlines/cancellation, reconnect, rate limiting, streaming, bounded message transport, and backpressure. `protocols` owns HTTP/WebSocket/FIX/EVM/binary framing and codecs.
 
 ## Stack
 
-Boost.Asio supplies asynchronous execution/timers and OpenSSL supplies TLS. Beast and QuickFIX live behind the relevant protocol adapters; Drogon is confined to `apid`. In-process and Unix-socket message transports are initial implementations; optional Aeron remains P2 and non-transitive.
+Tokio supplies asynchronous execution and timers, rustls supplies TLS, reqwest supplies HTTP client policy, and tokio-tungstenite supplies outbound WebSocket streams. Axum is confined to `apid`. FIX uses a reviewed Rust implementation or an approved native QuickFIX adapter behind Rust ownership boundaries. In-process and Unix-socket message transports are initial implementations; optional Aeron remains P2 and non-transitive.
 
 ## Contracts
 
@@ -18,4 +18,4 @@ Validate certificates/hosts, supported TLS policy, payload/header limits, decomp
 
 ## Verification
 
-Use deterministic fake servers and fault proxies for partial frames, malformed HTTP/WS, slowloris, disconnects, TLS failures, DNS changes, rate limits, compressed bombs, cancellation races, and shutdown. Fuzz frame and header handling. No callback may mutate session state directly.
+Use deterministic fake servers and fault proxies for partial frames, malformed HTTP/WS, slowloris, disconnects, TLS failures, DNS changes, rate limits, compression bombs, cancellation races, and shutdown. Fuzz frame and header handling. No callback may mutate session state directly.
