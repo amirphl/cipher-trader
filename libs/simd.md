@@ -6,7 +6,7 @@ Provide a narrow `jesse::simd` abstraction, runtime CPU capability detection and
 
 ## Policy
 
-Prefer compiler autovectorization and contiguous data first. Evaluate Google Highway only for measured kernels and retain scalar, SSE4/AVX2/AVX-512 or NEON/SVE paths as supported. Dispatch is selected once per process/profile and recorded for diagnostics; unsupported paths fail back safely.
+Prefer compiler autovectorization and contiguous data first. Evaluate reviewed Rust SIMD only for measured kernels and retain scalar, SSE4/AVX2/AVX-512 or NEON/SVE paths as supported. Dispatch is selected once per process/profile and recorded for diagnostics; unsupported paths fail back safely.
 
 ## Verification
 
