@@ -1,0 +1,9 @@
+# Core configuration submodule plan
+
+Define immutable typed configuration snapshots with defaults, constraints, provenance, deprecations, secret references, canonical digests, and mode-specific composition. TOML is the primary human format; environment variables are explicit deployment overrides; API JSON maps into the same typed schema.
+
+Split schemas by owning module and compose `TradingConfig`, `VenueConfig`, `PortfolioConstructionConfig`, `ExecutionAlgorithmConfig`, `RiskConfig`, `ScenarioRiskConfig`, `ModelGovernanceConfig`, `BacktestConfig`, `DataPlatformConfig` and `ResearchConfig` at application roots. Cross-field validation covers instrument/account compatibility, calendars, currencies, venue capabilities, allocation/netting/self-trade policy, risk/durability modes, execution algorithms, scenario/model freshness, queue sizes, object-store/compaction and resource budgets. Unknown fields are errors by default. Runtime changes create a new version and activate only at a documented safe boundary; live-unsafe fields require restart.
+
+Resolution order is defaults, TOML, environment, CLI, then authorized session overrides. Every resolved value retains non-secret provenance such as `environment:JESSE_MAX_POSITION`; canonical digests cover values and schema version, not incidental source formatting. `jesse config validate/show` exposes validation and provenance without starting a session.
+
+Migrate Jesse's mutable nested `config`, legacy `type`/`market_type`/`simulation_model`, annualization, warmup, logging, exchange, optimization, data, notification, and live settings through a compatibility decoder. Contradictions are rejected. Tests cover normalization, idempotence, defaults, unknown keys, legacy forms, redaction, digest stability, partial updates, and session isolation.
