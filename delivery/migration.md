@@ -2,7 +2,7 @@
 
 ## Delivery rule
 
-Follow `delivery/first-vertical-slice.md` for the initial implementation work packages. The phases below govern the broader program. A thin external-venue track starts during the canonical slice so protocol, account and realism risks appear before broad migration. Real order transmission remains separately gated.
+Follow `delivery/implementation-order.md` for the authoritative ordered units, grouped packages, prerequisites, parallel tracks and promotion gates. Follow `delivery/first-vertical-slice.md` for the initial implementation work packages. The phases below govern the broader program and are cross-referenced to implementation units in that document. A thin external-venue track starts during the canonical slice so protocol, account and realism risks appear before broad migration. Real order transmission remains separately gated.
 
 ## Phase gates
 
