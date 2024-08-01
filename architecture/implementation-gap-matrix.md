@@ -6,7 +6,7 @@ This matrix records every conclusion from the full documentation review and assi
 
 | Gap/conclusion | Owning documents and modules | Priority and proof |
 | --- | --- | --- |
-| No executable system, build, fixtures or performance evidence | `architecture/implementation-readiness.md`, `delivery/first-vertical-slice.md` | P0; build/test matrix and tiny deterministic vertical slice |
+| No executable system, build, fixtures or performance evidence | `architecture/implementation-readiness.md`, `delivery/first-vertical-slice.md`, `delivery/implementation-order.md` | P0; build/test matrix and tiny deterministic vertical slice in grouped ordered units |
 | Semantics files were placeholders | `docs/spec/*`, `docs/spec/README.md` | P0; versioned normative rules, transition tables and conformance fixtures |
 | Equal-time atomicity lacked live boundary closure | `docs/spec/event-ordering.md`, `docs/adr/0003-watermark-boundaries.md`, `libs/engine/event-sequencer.md` | P0; idle/heartbeat/skew/timeout/late-correction parity |
 | No accepted ADRs or canonical artifact inventory | `docs/adr/*`, `architecture/schema-artifact-catalog.md`, `architecture/adrs.md` | P0; accepted foundation records and schema/compatibility CI |
