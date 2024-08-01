@@ -1,6 +1,6 @@
 # Target package manifest and phase ownership
 
-Phase numbers follow `delivery/migration.md`. Two phases such as 7/11 mean an early canonical/external slice followed by full certification.
+Phase numbers follow `delivery/migration.md`. Ordered implementation units and grouped delivery gates follow `delivery/implementation-order.md`. Two phases such as 7/11 mean an early canonical/external slice followed by full certification.
 
 ## Applications and sidecars
 
