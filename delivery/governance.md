@@ -1,0 +1,7 @@
+# Architecture and repository governance plan
+
+Require ADRs for modular monolith, single-writer state, exact numerics, event ordering, multi-currency ledger, instrument model, plugin ABI, historical storage, recovery/reconciliation, capabilities, DEX execution, options domain, API compatibility, and material later changes.
+
+Each ADR records status, context, decision, alternatives, consequences, migration, verification, and supersession. Accepted ADRs are immutable except status/links; changes supersede them. Architecture checks enforce target dependency direction and forbid global state, float accounting, ORM domain objects, massive exchange base classes, C++ public plugin ABI, hidden dense-time assumptions, and hot-path infrastructure.
+
+Every library eventually has public include, private source, tests, and build target; no generic utils/helpers/common/misc dumping grounds. `architecture/package-manifest.md` assigns phase ownership, `architecture/schema-artifact-catalog.md` assigns machine-readable artifacts and `architecture/implementation-gap-matrix.md` closes every professional-platform review finding through named proof. Code review ownership follows domain boundaries. Definition of done includes behavior/error contracts, negative tests, telemetry, docs, security/dependency review, calibration/performance evidence where relevant, operator/runbook evidence and compatibility classification.
