@@ -8,7 +8,7 @@ This matrix expands `source-coverage.md` so every named Jesse subsystem has a de
 
 | Current source | Target plan |
 | --- | --- |
-| package startup and `cli.py` | `apps/jesse.md`, `apps/apid.md` |
+| package startup and `cli.py` | `apps/cipher.md`, `apps/apid.md` |
 | `config.py`, `constants.py`, `enums` | `libs/core/configuration.md`, instrument/marketdata/execution-owned enums |
 | `helpers.py`, `utils.py` | Split across core time/identity, instruments, marketdata, numeric, risk, analytics, and app tooling |
 | `exceptions` | `libs/core/errors-and-encoding.md` plus module-specific error domains |
