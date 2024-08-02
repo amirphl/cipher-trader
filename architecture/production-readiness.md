@@ -9,3 +9,5 @@ Performance entries cover replay throughput, dispatch/allocation/risk latency pe
 ## Gate operation
 
 Owners define targets on representative hardware before promotion; example values in `extra.md` are illustrative rather than commitments. Every result records build, hardware, profile, dataset and tool version. A waiver names owner, reason, risk, expiry and remediation. No unresolved Tier 0 correctness or security failure is waivable for a production release.
+
+Initial native implementation evidence is tracked in `delivery/evidence/ip-00-ip-01.md`. The blocked external oracle, unavailable Conan lockfile and unrun remote/formatting gates remain open and provide no production-readiness evidence.
