@@ -2,7 +2,7 @@
 
 ## Current status
 
-The repository remains a documentation-only planning set. The next work item is implementation, beginning with the canonical vertical slice and its executable evidence. Follow `delivery/implementation-order.md` for the authoritative grouped sequence and `delivery/first-vertical-slice.md` for the first product slice. No performance, recovery, compatibility, or venue-certification claim is accepted from planning prose alone.
+The repository is transitioning from documentation into the initial C++23 implementation. Follow `delivery/implementation-order.md` for the authoritative grouped sequence and `delivery/first-vertical-slice.md` for the first product slice. No performance, recovery, compatibility, or venue-certification claim is accepted from planning prose alone.
 
 ## Implementation entry scope
 
