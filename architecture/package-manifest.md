@@ -6,7 +6,7 @@ Phase numbers follow `delivery/migration.md`. Ordered implementation units and g
 
 | Package | First phase | Direct role |
 | --- | ---: | --- |
-| `apps/jesse` | 1 | CLI, diagnostics and local orchestration |
+| `apps/cipher` | 1 | CLI, diagnostics and local orchestration |
 | `apps/traderd` | 7/11 | Real-time canonical session composition, early paper/shadow, certified live supervision |
 | `apps/researchd` | 9 | Research job and local/distributed worker coordination |
 | `apps/apid` | 7/10 | Early session health/control contracts; full REST/WS control plane and frontend host |
