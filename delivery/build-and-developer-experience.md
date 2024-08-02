@@ -1,6 +1,6 @@
 # Build and developer experience plan
 
-Provide equivalent documented workflows on Arch, Ubuntu, and macOS using CMake, Ninja, Conan 2, presets, profiles, and lockfiles. Supported compiler gates begin at GCC 14+, Clang 18+, and current Apple Clang, with feature-test guards for uneven C++23 libraries.
+Provide equivalent documented workflows on Arch, Ubuntu, and macOS using C++23, CMake, Ninja, Conan 2, presets, profiles, and lockfiles. Production/native implementation is C++23; Python is limited to the external-oracle tool and its tests, with shell/YAML limited to bootstrap/CI. Supported compiler gates begin at GCC 14+, Clang 18+, and current Apple Clang, with feature-test guards for uneven C++23 libraries.
 
 Presets cover development, release/LTO, ASan, UBSan, TSan, coverage, benchmark, and fuzz. Conan profiles cover Linux GCC/Clang and macOS Apple Clang ARM64/x86_64 where supported. clangd and `compile_commands.json` are standard across editors.
 
