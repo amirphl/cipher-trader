@@ -36,7 +36,7 @@ This matrix makes every numbered section of `extra.md` an auditable requirement.
 | 76 | DEX-native simulation | `libs/simulation/dex.md` | P2; forked-chain and adversarial ordering scenarios |
 | 77–78 | generic aggregation and transformation pipelines | `libs/aggregation/*`, `libs/feature/pipeline.md` | P1; batch/stream and restart parity |
 | 79 | Arrow-native research query API | `libs/dataset/query.md`, `libs/interop/python.md` | P1; predicate/schema/lifetime tests |
-| 80–81 | batch CLI and stable machine output | `apps/jesse.md`, `tools/batch-cli.md` | P1; noninteractive end-to-end contracts |
+| 80–81 | batch CLI and stable machine output | `apps/cipher.md`, `tools/batch-cli.md` | P1; noninteractive end-to-end contracts |
 | 82–84 | typed config, provenance and feature flags | `libs/core/configuration.md`, `libs/core/feature-flags.md` | P0/P1; unknown-field and precedence tests |
 | 85–86 | independent contract versions and deprecation | `architecture/contracts-and-versioning.md` | P0; compatibility matrix gates |
 | 87 | supply-chain security | `delivery/supply-chain-security.md` | P1; SBOM, scan, lock and signature artifacts |
