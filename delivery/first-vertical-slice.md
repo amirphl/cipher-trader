@@ -2,7 +2,7 @@
 
 ## Outcome
 
-Deliver one tiny Jesse-compatible strategy through a deterministic canonical engine, exact OMS/portfolio/ledger path, simulated venue, journal/snapshot recovery and reproducible report. Add a thin real-feed/paper/shadow composition to validate external facts early. This plan authorizes implementation work after the documentation step; it contains no implementation artifacts itself. `delivery/implementation-order.md` maps these work packages to IP-00 through IP-11 and defines all subsequent implementation units.
+Deliver one tiny Jesse-compatible strategy through a deterministic canonical engine, exact OMS/portfolio/ledger path, simulated venue, journal/snapshot recovery and reproducible report. Add a thin real-feed/paper/shadow composition to validate external facts early. `delivery/implementation-order.md` maps these work packages to IP-00 through IP-11 and defines all subsequent implementation units.
 
 ## Work package 0: executable baseline
 
