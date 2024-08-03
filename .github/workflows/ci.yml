@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, cc: gcc-14, cxx: g++-14}
+          - {os: ubuntu-24.04, cc: clang-18, cxx: clang++-18}
+          - {os: macos-14, cc: clang, cxx: clang++}
+    runs-on: ${{ matrix.os }}
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native build prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libfmt-dev libspdlog-dev libgtest-dev
+      - name: Install macOS build prerequisites
+        if: runner.os == 'macOS'
+        run: brew install ninja fmt spdlog googletest
+      - name: Configure
+        run: cmake --preset dev
+      - name: Build
+        run: cmake --build --preset dev
+      - name: Native and install-tree tests
+        run: ctest --preset dev --output-on-failure
+      - name: Install-tree consumer gate
+        run: ctest --preset dev -R install_consumer --output-on-failure
+      - name: Tooling tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Doctor machine contract
+        run: ./build/dev/apps/cipher/cipher doctor --output json
+      - name: Bootstrap diagnostics
+        run: ./tools/bootstrap.sh --check-only
+
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-format
+      - run: clang-format --dry-run --Werror $(git ls-files '*.cpp' '*.hpp')
