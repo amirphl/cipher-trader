@@ -443,3 +443,11 @@ Parallel branches must not edit the same canonical schema or public contract ind
 ## Progress tracking
 
 For each unit record owner, branch/changeset, schema/ADR versions, completed packages, executable gate evidence, benchmark/calibration artifacts, open issues and support-level change. A unit is either `Not started`, `In progress`, `Blocked`, `Gate evidence ready` or `Promoted`. `Gate evidence ready` requires owner review before `Promoted`; source presence alone is insufficient.
+
+## Current execution status
+
+- **IP-00 — Blocked:** probe and pure normalization tooling are implemented; real fixture generation/verification awaits a compatible pre-provisioned external reference environment.
+- **IP-01 — In progress:** native C++23 libraries, CLI, bootstrap, CI and install-tree consumer have local test evidence; Conan lockfile, remote CI and owner review remain open.
+- **IP-02 — Not started:** exact domain values and canonical schemas are the next implementation unit after the IP-01 gate.
+
+Detailed local evidence and blocker identities live in `delivery/evidence/ip-00-ip-01.md`. No unit is marked `Promoted` by source presence or local tests alone.
