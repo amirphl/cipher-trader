@@ -1,0 +1,8 @@
+build/
+.superpowers/
+.cache/
+__pycache__/
+*.py[cod]
+compile_commands.json
+CMakeUserPresets.json
+.DS_Store
