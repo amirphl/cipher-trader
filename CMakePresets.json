@@ -1,0 +1,71 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "dev",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/dev",
+      "toolchainFile": "${sourceDir}/cmake/OptionalConanToolchain.cmake",
+      "cacheVariables": {
+        "CIPHER_CONAN_TOOLCHAIN": "${sourceDir}/build/conan/dev/conan_toolchain.cmake",
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/release",
+      "toolchainFile": "${sourceDir}/cmake/OptionalConanToolchain.cmake",
+      "cacheVariables": {
+        "CIPHER_CONAN_TOOLCHAIN": "${sourceDir}/build/conan/release/conan_toolchain.cmake",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "asan",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/asan",
+      "cacheVariables": {"CIPHER_SANITIZER": "address"}
+    },
+    {
+      "name": "ubsan",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/ubsan",
+      "cacheVariables": {"CIPHER_SANITIZER": "undefined"}
+    },
+    {
+      "name": "tsan",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/tsan",
+      "cacheVariables": {"CIPHER_SANITIZER": "thread"}
+    },
+    {
+      "name": "coverage",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/coverage",
+      "cacheVariables": {"CIPHER_COVERAGE": "ON"}
+    },
+    {
+      "name": "benchmark",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build/benchmark",
+      "cacheVariables": {"CIPHER_BENCHMARKS": "ON"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "dev", "configurePreset": "dev"},
+    {"name": "release", "configurePreset": "release"},
+    {"name": "asan", "configurePreset": "asan"},
+    {"name": "ubsan", "configurePreset": "ubsan"},
+    {"name": "tsan", "configurePreset": "tsan"},
+    {"name": "coverage", "configurePreset": "coverage"},
+    {"name": "benchmark", "configurePreset": "benchmark"}
+  ],
+  "testPresets": [
+    {
+      "name": "dev",
+      "configurePreset": "dev",
+      "output": {"outputOnFailure": true}
+    }
+  ]
+}
