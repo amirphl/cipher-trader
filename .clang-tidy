@@ -1,0 +1,11 @@
+Checks: 'bugprone-*,performance-*,modernize-*,readability-avoid-const-params-in-decls,readability-identifier-naming'
+WarningsAsErrors: ''
+HeaderFilterRegex: '^(apps|libs)/'
+CheckOptions:
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ConstantCase: CamelCase
