@@ -1,0 +1,9 @@
+add_library(cipher_observability STATIC
+    src/logger.cpp)
+add_library(cipher::observability ALIAS cipher_observability)
+set_target_properties(cipher_observability PROPERTIES EXPORT_NAME observability)
+target_include_directories(cipher_observability PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>)
+target_link_libraries(cipher_observability PRIVATE fmt::fmt spdlog::spdlog)
+cipher_apply_project_options(cipher_observability PRIVATE)
