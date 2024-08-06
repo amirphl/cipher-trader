@@ -1,0 +1,19 @@
+{
+  "schema": "cipher-legacy-fixture/1",
+  "strategy": "TestOnClosePosition",
+  "reference": {
+    "commit": "44a0ed432fd74133edaf273f3b56100042f564b3",
+    "module_environment": "CIPHER_REFERENCE_PYTHON_MODULE"
+  },
+  "files": {
+    "input": "candles.json",
+    "configuration": "config.json",
+    "expected": "expected.json"
+  },
+  "license": "MIT",
+  "timestamp": {
+    "unit": "milliseconds",
+    "domain": "exchange_event"
+  },
+  "decimal_encoding": "canonical-string"
+}
