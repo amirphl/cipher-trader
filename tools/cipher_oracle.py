@@ -248,6 +248,9 @@ def generate_fixture(root: Path, output: Path, module_name: str | None = None) -
     module_name = module_name or os.environ.get(MODULE_ENVIRONMENT)
     if not module_name:
         raise OracleError(f'set {MODULE_ENVIRONMENT} to the external reference Python module')
+    if any((output / name).exists() for name in ('expected.json', 'config.json', 'manifest.json')):
+        raise OracleError('existing generated fixture; use a new output directory')
+    probe_report(root, expected_commit=REFERENCE_COMMIT, module_name=module_name)
     output.mkdir(parents=True, exist_ok=True)
     template = Path(__file__).resolve().parents[1] / 'tests/fixtures/legacy/test_on_close_position/v1/manifest.template.json'
     if not (output / 'manifest.template.json').exists():
