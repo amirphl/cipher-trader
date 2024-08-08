@@ -39,7 +39,7 @@ private:
     template <typename U>
     Result<void> emplace(U&& value) {
         if (full()) {
-            return std::unexpected(make_error(ErrorCode::CapacityExceeded, ErrorDomain::Core,
+            return cipher::core::unexpected(make_error(ErrorCode::CapacityExceeded, ErrorDomain::Core,
                                               "bounded queue is full"));
         }
         slots_[(head_ + count_) % Capacity].emplace(std::forward<U>(value));
@@ -57,7 +57,7 @@ class BoundedBuffer {
 public:
     Result<void> assign(std::span<const std::byte> input) {
         if (input.size() > Capacity) {
-            return std::unexpected(make_error(ErrorCode::CapacityExceeded, ErrorDomain::Core,
+            return cipher::core::unexpected(make_error(ErrorCode::CapacityExceeded, ErrorDomain::Core,
                                               "input exceeds bounded buffer capacity"));
         }
         std::copy_n(input.data(), input.size(), bytes_.data());

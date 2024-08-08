@@ -25,20 +25,20 @@ cipher::core::Result<std::int64_t> rescale(std::int64_t ticks, TimeUnit source,
     const auto source_factor = unit_factor(source);
     const auto target_factor = unit_factor(target);
     if (source_factor == 0 || target_factor == 0) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::InvalidScale, cipher::core::ErrorDomain::Time,
             "unknown timestamp unit"));
     }
     const auto product = static_cast<cipher::core::WideInt>(ticks) * source_factor;
     if (product % target_factor != 0) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::InvalidScale, cipher::core::ErrorDomain::Time,
             "timestamp rescale would lose precision"));
     }
     const auto value = product / target_factor;
     if (value < std::numeric_limits<std::int64_t>::min() ||
         value > std::numeric_limits<std::int64_t>::max()) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::Overflow, cipher::core::ErrorDomain::Time,
             "timestamp rescale overflows signed 64-bit range"));
     }

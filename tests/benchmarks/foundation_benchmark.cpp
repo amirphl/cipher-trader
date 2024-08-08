@@ -13,7 +13,8 @@ static void bm_decimal_add(benchmark::State& state) {
     const auto left = cipher::numeric::Decimal::parse("123.45");
     const auto right = cipher::numeric::Decimal::parse("6.789");
     for (const auto _ : state) {
-        benchmark::DoNotOptimize(left->add(*right));
+        const auto result = left->add(*right);
+        benchmark::DoNotOptimize(result);
     }
 }
 
@@ -22,7 +23,8 @@ static void bm_canonical_encoding(benchmark::State& state) {
         cipher::core::CanonicalWriter writer;
         writer.u64(42);
         (void)writer.text("deterministic");
-        benchmark::DoNotOptimize(writer.bytes().size());
+        const auto size = writer.bytes().size();
+        benchmark::DoNotOptimize(size);
     }
 }
 
@@ -31,21 +33,23 @@ static void bm_philox_indexed(benchmark::State& state) {
     for (const auto _ : state) {
         const auto output = cipher::rng::Philox4x32_10::draw(
             {static_cast<std::uint32_t>(counter++), 0, 0, 0}, {1, 2});
-        benchmark::DoNotOptimize(output);
+        benchmark::DoNotOptimize(output[0]);
     }
 }
 
 static void bm_scalar_sum(benchmark::State& state) {
     const std::vector<double> values(1024, 0.25);
     for (const auto _ : state) {
-        benchmark::DoNotOptimize(cipher::simd::scalar_sum(values));
+        const auto sum = cipher::simd::scalar_sum(values);
+        benchmark::DoNotOptimize(sum);
     }
 }
 
 static void bm_sha256(benchmark::State& state) {
     const std::array<std::byte, 1024> input{};
     for (const auto _ : state) {
-        benchmark::DoNotOptimize(cipher::core::sha256(input));
+        const auto digest = cipher::core::sha256(input);
+        benchmark::DoNotOptimize(digest);
     }
 }
 

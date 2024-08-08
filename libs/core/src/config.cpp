@@ -10,7 +10,7 @@ Result<ConfigSet> ConfigSet::create(std::vector<ConfigField> fields) {
     std::ranges::sort(fields, {}, &ConfigField::key);
     for (std::size_t index = 1; index < fields.size(); ++index) {
         if (fields[index - 1].key == fields[index].key) {
-            return std::unexpected(make_error(ErrorCode::DuplicateId, ErrorDomain::Config,
+            return cipher::core::unexpected(make_error(ErrorCode::DuplicateId, ErrorDomain::Config,
                                               "configuration key is duplicated"));
         }
     }

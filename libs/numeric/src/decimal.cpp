@@ -22,7 +22,7 @@ cipher::core::Error decimal_error(cipher::core::ErrorCode code,
 cipher::core::Result<std::int64_t> narrow(cipher::core::WideInt value) noexcept {
     if (value < std::numeric_limits<std::int64_t>::min() ||
         value > std::numeric_limits<std::int64_t>::max()) {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::Overflow,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::Overflow,
                                               "decimal coefficient overflow"));
     }
     return static_cast<std::int64_t>(value);
@@ -59,7 +59,7 @@ cipher::core::WideInt round_quotient(cipher::core::WideInt numerator, cipher::co
 
 cipher::core::Result<Decimal> Decimal::parse(std::string_view text) noexcept {
     if (text.empty()) {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
                                               "decimal is empty"));
     }
     std::size_t index = 0;
@@ -69,7 +69,7 @@ cipher::core::Result<Decimal> Decimal::parse(std::string_view text) noexcept {
         ++index;
     }
     if (index >= text.size() || text[index] == '.') {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
                                               "decimal requires digits before decimal point"));
     }
     cipher::core::WideUnsigned magnitude = 0;
@@ -83,7 +83,7 @@ cipher::core::Result<Decimal> Decimal::parse(std::string_view text) noexcept {
             continue;
         }
         if (character < '0' || character > '9') {
-            return std::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
+            return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
                                                   "decimal contains a non-digit character"));
         }
         magnitude = magnitude * 10 + static_cast<unsigned int>(character - '0');
@@ -92,19 +92,19 @@ cipher::core::Result<Decimal> Decimal::parse(std::string_view text) noexcept {
             any_fraction = true;
         }
         if (scale > kMaxScale) {
-            return std::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
+            return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
                                                   "decimal scale exceeds 18"));
         }
     }
     if (!any_fraction && point) {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
                                               "decimal point requires fractional digits"));
     }
     const auto limit = negative ? (static_cast<cipher::core::WideUnsigned>(1) << 63U)
                                 : static_cast<cipher::core::WideUnsigned>(
                                       std::numeric_limits<std::int64_t>::max());
     if (magnitude > limit) {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::Overflow,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::Overflow,
                                               "decimal coefficient exceeds int64 range"));
     }
     if (negative && magnitude == (static_cast<cipher::core::WideUnsigned>(1) << 63U)) {
@@ -117,7 +117,7 @@ cipher::core::Result<Decimal> Decimal::parse(std::string_view text) noexcept {
 cipher::core::Result<Decimal> Decimal::create(std::int64_t coefficient,
                                               std::uint8_t scale) noexcept {
     if (scale > kMaxScale) {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
                                               "decimal scale exceeds 18"));
     }
     return Decimal{coefficient, scale};
@@ -152,13 +152,13 @@ std::string Decimal::to_string() const {
 cipher::core::Result<Decimal> Decimal::rescale(std::uint8_t target_scale,
                                                RoundingMode mode) const noexcept {
     if (target_scale > kMaxScale) {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
                                               "target scale exceeds 18"));
     }
     if (target_scale >= scale) {
         const auto value = static_cast<cipher::core::WideInt>(coefficient) * power_of_ten(target_scale - scale);
         const auto narrowed = narrow(value);
-        if (!narrowed) return std::unexpected(narrowed.error());
+        if (!narrowed) return cipher::core::unexpected(narrowed.error());
         return Decimal{*narrowed, target_scale};
     }
     const auto value = round_quotient(coefficient, power_of_ten(scale - target_scale), mode);
@@ -171,7 +171,7 @@ cipher::core::Result<Decimal> Decimal::add(Decimal other) const noexcept {
     const auto left = static_cast<cipher::core::WideInt>(coefficient) * power_of_ten(common_scale - scale);
     const auto right = static_cast<cipher::core::WideInt>(other.coefficient) * power_of_ten(common_scale - other.scale);
     const auto value = narrow(left + right);
-    if (!value) return std::unexpected(value.error());
+    if (!value) return cipher::core::unexpected(value.error());
     return Decimal{*value, common_scale};
 }
 
@@ -180,29 +180,29 @@ cipher::core::Result<Decimal> Decimal::subtract(Decimal other) const noexcept {
     const auto left = static_cast<cipher::core::WideInt>(coefficient) * power_of_ten(common_scale - scale);
     const auto right = static_cast<cipher::core::WideInt>(other.coefficient) * power_of_ten(common_scale - other.scale);
     const auto value = narrow(left - right);
-    if (!value) return std::unexpected(value.error());
+    if (!value) return cipher::core::unexpected(value.error());
     return Decimal{*value, common_scale};
 }
 
 cipher::core::Result<Decimal> Decimal::multiply(Decimal other) const noexcept {
     const auto result_scale = static_cast<unsigned int>(scale) + other.scale;
     if (result_scale > kMaxScale) {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
                                               "exact product scale exceeds 18"));
     }
     const auto value = narrow(static_cast<cipher::core::WideInt>(coefficient) * other.coefficient);
-    if (!value) return std::unexpected(value.error());
+    if (!value) return cipher::core::unexpected(value.error());
     return Decimal{*value, static_cast<std::uint8_t>(result_scale)};
 }
 
 cipher::core::Result<Decimal> Decimal::divide(Decimal divisor, std::uint8_t result_scale,
                                               RoundingMode mode) const noexcept {
     if (divisor.coefficient == 0) {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::DivisionByZero,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::DivisionByZero,
                                               "decimal division by zero"));
     }
     if (result_scale > kMaxScale) {
-        return std::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
+        return cipher::core::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
                                               "result scale exceeds 18"));
     }
     const auto numerator_power = static_cast<int>(result_scale) + divisor.scale;

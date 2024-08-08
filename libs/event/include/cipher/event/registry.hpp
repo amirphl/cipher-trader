@@ -36,7 +36,7 @@ public:
     cipher::core::Result<void> register_schema(const SchemaDescriptor& descriptor) {
         for (const auto& existing : entries_) {
             if (existing && existing->id == descriptor.id && existing->version == descriptor.version) {
-                return std::unexpected(cipher::core::make_error(
+                return cipher::core::unexpected(cipher::core::make_error(
                     cipher::core::ErrorCode::DuplicateId, cipher::core::ErrorDomain::Event,
                     "schema ID/version is already registered"));
             }
@@ -47,7 +47,7 @@ public:
                 return {};
             }
         }
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::CapacityExceeded, cipher::core::ErrorDomain::Event,
             "schema registry capacity is exhausted"));
     }
@@ -65,7 +65,7 @@ public:
         if (base.id != candidate.id || candidate.version <= base.version ||
             base.owner != candidate.owner ||
             base.canonical_encoding != candidate.canonical_encoding) {
-            return std::unexpected(cipher::core::make_error(
+            return cipher::core::unexpected(cipher::core::make_error(
                 cipher::core::ErrorCode::IncompatibleSchema, cipher::core::ErrorDomain::Event,
                 "schema identity, version, owner, or encoding is incompatible"));
         }
@@ -73,7 +73,7 @@ public:
             const auto match = std::find_if(candidate.fields.begin(), candidate.fields.end(),
                 [&](const auto& field) { return field.number == required.number; });
             if (match == candidate.fields.end() || match->required != required.required) {
-                return std::unexpected(cipher::core::make_error(
+                return cipher::core::unexpected(cipher::core::make_error(
                     cipher::core::ErrorCode::IncompatibleSchema, cipher::core::ErrorDomain::Event,
                     "required schema field identity or behavior changed"));
             }

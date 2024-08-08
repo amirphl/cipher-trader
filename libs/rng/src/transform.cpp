@@ -8,13 +8,13 @@ namespace cipher::rng {
 cipher::core::Result<std::uint64_t> uniform_uint64(std::uint64_t range,
                                                    std::uint64_t draw) noexcept {
     if (range == 0) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::OutOfRange, cipher::core::ErrorDomain::Rng,
             "uniform integer range must be positive"));
     }
     const auto threshold = static_cast<std::uint64_t>(-range) % range;
     if (draw < threshold) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::OutOfRange, cipher::core::ErrorDomain::Rng,
             "random draw falls in rejection region"));
     }

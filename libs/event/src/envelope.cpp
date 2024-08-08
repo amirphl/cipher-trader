@@ -18,7 +18,7 @@ void write_timestamp(cipher::core::CanonicalWriter& writer,
 
 cipher::core::Result<std::vector<std::byte>> EventEnvelope::canonical_bytes() const {
     if (provenance.size() > 4096) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::CapacityExceeded, cipher::core::ErrorDomain::Event,
             "event provenance exceeds 4096 bytes"));
     }

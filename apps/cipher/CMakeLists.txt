@@ -7,7 +7,7 @@ target_include_directories(cipher_cli SYSTEM PRIVATE ${CLI11_INCLUDE_DIRS} ${fmt
 target_link_libraries(cipher_cli PRIVATE
     cipher_core
     CLI11::CLI11
-    fmt::fmt)
+    ${CIPHER_FMT_LIBRARIES})
 cipher_apply_project_options(cipher_cli PRIVATE)
 set_target_properties(cipher_cli PROPERTIES
     EXPORT_NAME cli
