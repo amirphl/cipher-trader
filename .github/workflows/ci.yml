@@ -16,7 +16,7 @@ jobs:
         include:
           - {os: ubuntu-24.04, cc: gcc-14, cxx: g++-14, profile: linux-gcc14}
           - {os: ubuntu-24.04, cc: clang-18, cxx: clang++-18, profile: linux-clang18}
-          - {os: macos-14, cc: clang, cxx: clang++, profile: macos-arm64}
+          - {os: macos-15, cc: clang, cxx: clang++, profile: macos-arm64}
     runs-on: ${{ matrix.os }}
     env:
       CC: ${{ matrix.cc }}
@@ -36,7 +36,7 @@ jobs:
       - name: Install locked dependencies
         run: conan install . --profile:host conan/profiles/${{ matrix.profile }} --profile:build conan/profiles/${{ matrix.profile }} --lockfile conan.lock --build missing --output-folder build/conan/dev
       - name: Dependency graph
-        run: conan graph info . --profile:host conan/profiles/${{ matrix.profile }} --lockfile conan.lock --format=json > build/conan-graph.json
+        run: conan graph info . --profile:host conan/profiles/${{ matrix.profile }} --profile:build conan/profiles/${{ matrix.profile }} --lockfile conan.lock --format=json > build/conan-graph.json
       - name: Dependency evidence
         run: python3 tools/dependency_evidence.py --graph build/conan-graph.json --compiler "${{ matrix.cc }} (locked)" --output-dir build/evidence
       - name: Configure
@@ -88,6 +88,9 @@ jobs:
 
   quality:
     runs-on: ubuntu-24.04
+    env:
+      CC: clang-18
+      CXX: clang++-18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 clang-format-18 clang-tidy-18 llvm-18
@@ -107,6 +110,9 @@ jobs:
 
   benchmark:
     runs-on: ubuntu-24.04
+    env:
+      CC: gcc-14
+      CXX: g++-14
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-14 g++-14
@@ -124,11 +130,14 @@ jobs:
 
   fuzz-smoke:
     runs-on: ubuntu-24.04
+    env:
+      CC: clang-18
+      CXX: clang++-18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 llvm-18
       - run: pipx install conan==2.30.0
       - run: conan install . --profile:host conan/profiles/linux-clang18 --profile:build conan/profiles/linux-clang18 --lockfile conan.lock --build missing --output-folder build/conan/fuzz
-      - run: cmake --preset fuzz
+      - run: cmake --preset fuzz -DCMAKE_CXX_COMPILER=clang++-18
       - run: cmake --build --preset fuzz
       - run: ctest --preset fuzz --output-on-failure
