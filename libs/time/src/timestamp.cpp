@@ -1,3 +1,4 @@
+#include <cipher/core/wide_integer.hpp>
 #include <cipher/time/timestamp.hpp>
 
 #include <limits>
@@ -28,7 +29,7 @@ cipher::core::Result<std::int64_t> rescale(std::int64_t ticks, TimeUnit source,
             cipher::core::ErrorCode::InvalidScale, cipher::core::ErrorDomain::Time,
             "unknown timestamp unit"));
     }
-    const auto product = static_cast<__int128>(ticks) * source_factor;
+    const auto product = static_cast<cipher::core::WideInt>(ticks) * source_factor;
     if (product % target_factor != 0) {
         return std::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::InvalidScale, cipher::core::ErrorDomain::Time,

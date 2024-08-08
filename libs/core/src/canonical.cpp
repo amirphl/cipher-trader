@@ -98,8 +98,8 @@ Result<UInt> CanonicalReader::little_endian(std::size_t width) {
     }
     UInt value = 0;
     for (std::size_t index = 0; index < width; ++index) {
-        value |= static_cast<UInt>(std::to_integer<unsigned int>(input_[offset_++]))
-                 << (index * 8);
+        value |= static_cast<UInt>(static_cast<UInt>(std::to_integer<unsigned int>(input_[offset_++]))
+                 << (index * 8));
     }
     return value;
 }

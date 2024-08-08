@@ -27,7 +27,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build gcc-14 g++-14 clang-18
+          sudo apt-get install -y cmake ninja-build gcc-14 g++-14 clang-18 libc++-18-dev libc++abi-18-dev
       - name: Install macOS build prerequisites
         if: runner.os == 'macOS'
         run: brew install ninja
@@ -93,7 +93,7 @@ jobs:
       CXX: clang++-18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 clang-format-18 clang-tidy-18 llvm-18
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 clang-format-18 clang-tidy-18 llvm-18 libc++-18-dev libc++abi-18-dev
       - run: pipx install conan==2.30.0
       - run: conan install . --profile:host conan/profiles/linux-clang18 --profile:build conan/profiles/linux-clang18 --lockfile conan.lock --build missing --output-folder build/conan/asan
       - run: cmake --preset asan
@@ -135,7 +135,7 @@ jobs:
       CXX: clang++-18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 llvm-18
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 llvm-18 libc++-18-dev libc++abi-18-dev
       - run: pipx install conan==2.30.0
       - run: conan install . --profile:host conan/profiles/linux-clang18 --profile:build conan/profiles/linux-clang18 --lockfile conan.lock --build missing --output-folder build/conan/fuzz
       - run: cmake --preset fuzz -DCMAKE_CXX_COMPILER=clang++-18
