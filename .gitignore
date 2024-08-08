@@ -5,5 +5,4 @@ __pycache__/
 *.py[cod]
 compile_commands.json
 CMakeUserPresets.json
-conan.lock
 .DS_Store
