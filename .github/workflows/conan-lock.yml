@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: pipx install conan==2.30.0
       - name: Generate locked dependency graph
-        run: conan install . --profile:host conan/profiles/linux-clang18 --profile:build conan/profiles/linux-clang18 --build missing --output-folder build/conan/lock --lockfile-out conan.lock
+        run: conan lock create . --profile:host conan/profiles/linux-clang18 --profile:build conan/profiles/linux-clang18 --lockfile-out conan.lock
       - name: Upload Conan lockfile
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
