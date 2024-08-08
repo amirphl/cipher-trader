@@ -1,0 +1,8 @@
+{
+  "classification": "valid",
+  "schema_id": "cipher.trade",
+  "schema_version": 1,
+  "kind": "fact",
+  "ingestion_sequence": "7",
+  "timestamps": [{"domain": "exchange_event", "ticks": 10, "unit": "milliseconds", "quality": "exact"}]
+}

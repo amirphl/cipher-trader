@@ -1,0 +1,13 @@
+{
+  "id": "cipher.strong-id",
+  "version": 1,
+  "owner": "core",
+  "status": "frozen",
+  "canonical_encoding": "16 raw bytes; canonical lowercase UUID-shaped text at API boundaries",
+  "max_size": 36,
+  "max_depth": 1,
+  "unknown_fields": "reject",
+  "fields": [{"number": 1, "name": "bytes", "type": "fixed-16", "required": true}],
+  "required_fields": [1],
+  "fixtures": ["valid/decimal.json"]
+}

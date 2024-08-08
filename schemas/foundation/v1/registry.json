@@ -1,0 +1,34 @@
+{
+  "compatibility": [
+    {
+      "additions": [
+        {
+          "number": 3,
+          "required": false
+        }
+      ],
+      "from": "cipher.schema-registry/1",
+      "to": "cipher.schema-registry/2"
+    }
+  ],
+  "fixture_sha256": {
+    "invalid/duplicate-field.json": "6553c0d25ed311dfa9a0181a84f6db14e67663025335b3456e42fc8ae7ac10c3",
+    "invalid/oversized.json": "40ce73990e69db93dbd215126e3650f4cfca4a0744a593572666136804a36dc7",
+    "invalid/unknown-mandatory.json": "32e86623eaf022be70513857d367c0d807e1e6a38187345537c208e28640d865",
+    "valid/decimal.json": "1bb839329cb8b9be757f2265c4266c1712827c2bcc032892fb7137808dac1f8f",
+    "valid/envelope.json": "6555ae5d28b7d95feaed340e032a302bab3b608941065a76ea5b90a1edf6d358"
+  },
+  "retired_ids": [],
+  "schema": "cipher-schema-registry/1",
+  "schemas": [
+    "artifact.schema.json",
+    "config.schema.json",
+    "error.schema.json",
+    "event-envelope.schema.json",
+    "exact-decimal.schema.json",
+    "rng-manifest.schema.json",
+    "schema-registry.schema.json",
+    "strong-id.schema.json",
+    "timestamp.schema.json"
+  ]
+}

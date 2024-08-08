@@ -41,3 +41,7 @@ CI tests oldest supported reader/writer pairs, unknown fields, corruption, size/
 ## Implementation sequence
 
 Create foundational and canonical vertical-slice schemas first. Add only the fields required by the normative specifications and vertical slice, while reserving extension mechanics. New module implementation adds its canonical schema and fixtures before optimized code. Schema review includes domain, security, compatibility, and storage/API owners where relevant.
+
+## Frozen IP-02 foundation registry
+
+The initial frozen descriptors live in `schemas/foundation/v1/registry.json`: strong ID, exact decimal, timestamp, error, config, event envelope, schema registry, RNG manifest, and artifact. Every fixture is SHA-256-bound and checked by `tools/schema_conformance.py`; valid and invalid corpus entries live under `tests/fixtures/foundation/compatibility/v1`. Changes to mandatory fields, owners, canonical encoding, IDs, or compatibility policy return to IP-02 and rerun downstream gates.

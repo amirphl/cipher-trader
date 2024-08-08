@@ -1,0 +1,18 @@
+{
+  "id": "cipher.rng-manifest",
+  "version": 1,
+  "owner": "rng",
+  "status": "frozen",
+  "canonical_encoding": "generator/transform versions, canonical stream key, logical checkpoint index",
+  "max_size": 4096,
+  "max_depth": 5,
+  "unknown_fields": "reject",
+  "fields": [
+    {"number": 1, "name": "generator", "type": "text", "required": true},
+    {"number": 2, "name": "transform", "type": "text", "required": true},
+    {"number": 3, "name": "stream_key", "type": "stream-key", "required": true},
+    {"number": 4, "name": "logical_index", "type": "uint64", "required": true}
+  ],
+  "required_fields": [1, 2, 3, 4],
+  "fixtures": ["valid/envelope.json"]
+}

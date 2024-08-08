@@ -1,0 +1,19 @@
+{
+  "id": "cipher.error",
+  "version": 1,
+  "owner": "core",
+  "status": "frozen",
+  "canonical_encoding": "domain/code enum, bounded safe message/context, retryable flag",
+  "max_size": 512,
+  "max_depth": 3,
+  "unknown_fields": "reject",
+  "fields": [
+    {"number": 1, "name": "code", "type": "enum", "required": true},
+    {"number": 2, "name": "domain", "type": "enum", "required": true},
+    {"number": 3, "name": "message", "type": "bounded-text-128", "required": true},
+    {"number": 4, "name": "retryable", "type": "bool", "required": true},
+    {"number": 5, "name": "context", "type": "bounded-text-128", "required": false}
+  ],
+  "required_fields": [1, 2, 3, 4],
+  "fixtures": ["valid/decimal.json"]
+}

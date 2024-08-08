@@ -1,4 +1,6 @@
 from pathlib import Path
+import json
+import re
 import unittest
 
 
@@ -32,6 +34,28 @@ class CiContractTest(unittest.TestCase):
         self.assertIn('Blocked', evidence)
         self.assertIn('conan.lock', evidence)
         self.assertIn('403', evidence)
+
+    def test_ci_uses_lockfile_and_publishes_required_artifacts(self):
+        workflow = (ROOT / '.github/workflows/ci.yml').read_text()
+        self.assertIn('--lockfile conan.lock', workflow)
+        self.assertIn('dependency_evidence.py', workflow)
+        for artifact in ('native-', 'dependency-evidence', 'sbom', 'licenses', 'benchmark-smoke'):
+            self.assertIn(artifact, workflow)
+        self.assertIn('conan.lock', (ROOT / '.gitignore').read_text())
+        for uses in re.findall(r'uses:\s*([^\s]+)', workflow):
+            self.assertRegex(uses, r'@[0-9a-f]{40}$')
+
+    def test_presets_cover_quality_fuzz_and_benchmark_gates(self):
+        presets = json.loads((ROOT / 'CMakePresets.json').read_text())
+        names = {preset['name'] for preset in presets['configurePresets']}
+        self.assertTrue({'dev', 'release', 'asan', 'ubsan', 'tsan', 'coverage', 'fuzz', 'benchmark'} <= names)
+        test_names = {preset['name'] for preset in presets['testPresets']}
+        self.assertTrue({'dev', 'asan', 'ubsan', 'fuzz', 'benchmark'} <= test_names)
+
+    def test_evidence_does_not_promote_without_remote_and_owner_gates(self):
+        evidence = (ROOT / 'delivery/evidence/ip-00-ip-01.md').read_text()
+        self.assertIn('owner review', evidence)
+        self.assertNotIn('IP-01 — Promoted', evidence)
 
 
 if __name__ == '__main__':

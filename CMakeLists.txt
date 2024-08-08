@@ -6,8 +6,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(GNUInstallDirs)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+option(CIPHER_BENCHMARKS "Build benchmark targets" OFF)
+option(CIPHER_FUZZING "Build Clang/libFuzzer targets" OFF)
+option(CIPHER_LTO "Enable interprocedural optimization" OFF)
 include(ProjectOptions)
 include(CompilerWarnings)
+include(Fuzzing)
 
 find_package(CLI11 CONFIG QUIET)
 if(NOT CLI11_FOUND)
@@ -25,19 +29,35 @@ find_package(GTest CONFIG REQUIRED)
 enable_testing()
 
 add_subdirectory(libs/core)
+add_subdirectory(libs/time)
+add_subdirectory(libs/numeric)
+add_subdirectory(libs/rng)
+add_subdirectory(libs/simd)
+add_subdirectory(libs/security)
+add_subdirectory(libs/event)
 add_subdirectory(libs/observability)
 add_subdirectory(apps/cipher)
 
 add_subdirectory(tests/unit)
+if(CIPHER_BENCHMARKS)
+    find_package(benchmark CONFIG REQUIRED)
+    add_subdirectory(tests/benchmarks)
+endif()
+if(CIPHER_FUZZING)
+    add_subdirectory(tests/fuzz)
+endif()
 
 include(CMakePackageConfigHelpers)
 
-install(TARGETS cipher_core cipher_observability cipher_cli
+install(TARGETS cipher_core cipher_time cipher_numeric cipher_rng cipher_simd
+    cipher_security cipher_event cipher_observability cipher_cli
     EXPORT CipherTraderTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
     INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
-install(DIRECTORY libs/core/include/ libs/observability/include/
+install(DIRECTORY libs/core/include/ libs/time/include/ libs/numeric/include/
+    libs/rng/include/ libs/simd/include/ libs/security/include/ libs/event/include/
+    libs/observability/include/
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 install(EXPORT CipherTraderTargets
     NAMESPACE cipher::
@@ -56,8 +76,10 @@ install(FILES
     "${CMAKE_CURRENT_BINARY_DIR}/CipherTraderConfigVersion.cmake"
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/CipherTrader")
 
-add_test(NAME install_consumer
-    COMMAND "${CMAKE_COMMAND}"
-        -DCIPHER_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
-        -DCIPHER_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/install_consumer_test.cmake")
+if(NOT CIPHER_SANITIZER AND NOT CIPHER_COVERAGE)
+    add_test(NAME install_consumer
+        COMMAND "${CMAKE_COMMAND}"
+            -DCIPHER_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
+            -DCIPHER_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/install_consumer_test.cmake")
+endif()
