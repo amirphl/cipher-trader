@@ -6,6 +6,9 @@ from tools import check_prerequisites
 
 class PrerequisiteTest(unittest.TestCase):
     def setUp(self):
+        self.cxx_environment = patch.dict('os.environ', {'CXX': 'c++'})
+        self.cxx_environment.start()
+        self.addCleanup(self.cxx_environment.stop)
         self.outputs = {
             ('cmake', '--version'): 'cmake version 4.4.5\n',
             ('ninja', '--version'): '1.13.2\n',
