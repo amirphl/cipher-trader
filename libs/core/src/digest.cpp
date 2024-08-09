@@ -1,7 +1,6 @@
-#include <cipher/core/digest.hpp>
-
 #include <algorithm>
 #include <bit>
+#include <cipher/core/digest.hpp>
 #include <cstdint>
 
 namespace cipher::core {
@@ -23,8 +22,7 @@ std::uint32_t read_be(std::span<const std::byte> block, std::size_t offset) noex
            static_cast<std::uint32_t>(std::to_integer<unsigned int>(block[offset + 3]));
 }
 
-void compress(std::array<std::uint32_t, 8>& state,
-              std::span<const std::byte> block) noexcept {
+void compress(std::array<std::uint32_t, 8>& state, std::span<const std::byte> block) noexcept {
     std::array<std::uint32_t, 64> words{};
     for (std::size_t index = 0; index < 16; ++index) {
         words[index] = read_be(block, index * 4);
@@ -73,8 +71,8 @@ void compress(std::array<std::uint32_t, 8>& state,
 
 Digest256 sha256(std::span<const std::byte> input) noexcept {
     const auto total_bits = static_cast<std::uint64_t>(input.size()) * 8U;
-    std::array<std::uint32_t, 8> state = {
-        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
+    std::array<std::uint32_t, 8> state = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                                          0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
     while (input.size() >= 64) {
         compress(state, input.first(64));
         input = input.subspan(64);
@@ -94,7 +92,8 @@ Digest256 sha256(std::span<const std::byte> input) noexcept {
     std::array<std::byte, 32> output{};
     for (std::size_t word = 0; word < 8; ++word) {
         for (std::size_t byte = 0; byte < 4; ++byte) {
-            output[word * 4 + byte] = static_cast<std::byte>((state[word] >> (24U - byte * 8U)) & 0xffU);
+            output[word * 4 + byte] =
+                static_cast<std::byte>((state[word] >> (24U - byte * 8U)) & 0xffU);
         }
     }
     return Digest256{output};

@@ -1,5 +1,4 @@
 #include <cipher/numeric/decimal.hpp>
-
 #include <cstddef>
 #include <cstdint>
 

@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cipher/core/error.hpp>
-
 #include <cstdint>
 #include <string_view>
 
@@ -24,7 +23,8 @@ struct CalendarIdentity {
 
 [[nodiscard]] cipher::core::Result<std::int64_t> days_from_civil(CivilDate date) noexcept;
 [[nodiscard]] cipher::core::Result<CivilDate> civil_from_days(std::int64_t days) noexcept;
-[[nodiscard]] cipher::core::Result<std::int64_t> civil_to_unix_nanoseconds(
-    CivilDate date, int hour, int minute, int second, int nanosecond) noexcept;
+[[nodiscard]] cipher::core::Result<std::int64_t> civil_to_unix_nanoseconds(CivilDate date, int hour,
+                                                                           int minute, int second,
+                                                                           int nanosecond) noexcept;
 
 }  // namespace cipher::time

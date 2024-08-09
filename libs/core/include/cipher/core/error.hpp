@@ -37,9 +37,9 @@ enum class ErrorCode {
 enum class ErrorDomain { Core, Time, Numeric, Rng, Security, Event, Config };
 
 class Error {
-public:
-    Error(ErrorCode code, ErrorDomain domain, std::string_view message,
-          bool retryable = false, std::string_view context = {}) noexcept
+   public:
+    Error(ErrorCode code, ErrorDomain domain, std::string_view message, bool retryable = false,
+          std::string_view context = {}) noexcept
         : code_(code), domain_(domain), retryable_(retryable) {
         message_size_ = copy_bounded(message, message_storage_);
         context_size_ = copy_bounded(context, context_storage_);
@@ -55,7 +55,7 @@ public:
         return {context_storage_.data(), context_size_};
     }
 
-private:
+   private:
     std::array<char, kMaxErrorText> message_storage_{};
     std::array<char, kMaxErrorText> context_storage_{};
     std::size_t message_size_ = 0;
@@ -64,7 +64,8 @@ private:
     ErrorDomain domain_;
     bool retryable_;
 
-    static std::size_t copy_bounded(std::string_view input, std::array<char, kMaxErrorText>& output) noexcept {
+    static std::size_t copy_bounded(std::string_view input,
+                                    std::array<char, kMaxErrorText>& output) noexcept {
         const auto count = std::min(input.size(), output.size());
         std::copy_n(input.data(), count, output.data());
         return count;
@@ -81,9 +82,9 @@ struct Unexpected {
 
 template <typename T>
 class Result {
-public:
+   public:
     template <typename U = T>
-    requires std::is_constructible_v<T, U&&>
+        requires std::is_constructible_v<T, U&&>
     Result(U&& value) : storage_(std::forward<U>(value)) {}
     Result(Unexpected unexpected) : storage_(std::move(unexpected.error)) {}
 
@@ -109,13 +110,13 @@ public:
         return result.has_value() && result.value() == expected;
     }
 
-private:
+   private:
     std::variant<T, Error> storage_;
 };
 
 template <>
 class Result<void> {
-public:
+   public:
     Result() = default;
     Result(Unexpected unexpected) : error_(std::move(unexpected.error)), failed_(true) {}
     [[nodiscard]] bool has_value() const noexcept { return !failed_; }
@@ -123,7 +124,7 @@ public:
     [[nodiscard]] const Error& error() const { return error_; }
     void value() const noexcept {}
 
-private:
+   private:
     Error error_{ErrorCode::Internal, ErrorDomain::Core, "unused error"};
     bool failed_ = false;
 };

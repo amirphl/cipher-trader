@@ -1,8 +1,8 @@
+#include <gtest/gtest.h>
+
 #include <cipher/core/cancellation.hpp>
 #include <cipher/core/error.hpp>
 #include <cipher/core/id.hpp>
-
-#include <gtest/gtest.h>
 
 namespace {
 using cipher::core::ErrorCode;
@@ -36,9 +36,8 @@ TEST(Error, BoundsSafeContextWithoutThrowing) {
 
 TEST(Error, ReturnedCopyOwnsItsSafeTextAfterSourceLifetimeEnds) {
     auto copy_error = [] {
-        const cipher::core::Error original{ErrorCode::ParseFailed,
-                                           cipher::core::ErrorDomain::Core, "safe-message", false,
-                                           "safe-context"};
+        const cipher::core::Error original{ErrorCode::ParseFailed, cipher::core::ErrorDomain::Core,
+                                           "safe-message", false, "safe-context"};
         return static_cast<const cipher::core::Error&>(original);
     }();
     const std::string stack_clobber(8192, 'z');

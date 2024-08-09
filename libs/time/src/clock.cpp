@@ -1,6 +1,5 @@
-#include <cipher/time/clock.hpp>
-
 #include <chrono>
+#include <cipher/time/clock.hpp>
 
 namespace cipher::time {
 
@@ -8,8 +7,7 @@ bool compatible(MonotonicReading left, MonotonicReading right) noexcept {
     return left.host_id == right.host_id && left.boot_id == right.boot_id;
 }
 
-cipher::core::Result<std::int64_t> elapsed(MonotonicReading start,
-                                           MonotonicReading end) noexcept {
+cipher::core::Result<std::int64_t> elapsed(MonotonicReading start, MonotonicReading end) noexcept {
     if (!compatible(start, end)) {
         return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::ClockMismatch, cipher::core::ErrorDomain::Time,

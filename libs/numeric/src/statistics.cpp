@@ -1,5 +1,4 @@
 #include <cipher/numeric/statistics.hpp>
-
 #include <cmath>
 
 namespace cipher::numeric {
@@ -21,15 +20,14 @@ cipher::core::Result<double> mean(std::span<const double> values) noexcept {
     }
     const auto result = static_cast<double>(sum / values.size());
     if (!std::isfinite(result)) {
-        return cipher::core::unexpected(cipher::core::make_error(
-            cipher::core::ErrorCode::Overflow, cipher::core::ErrorDomain::Numeric,
-            "mean exceeds double range"));
+        return cipher::core::unexpected(cipher::core::make_error(cipher::core::ErrorCode::Overflow,
+                                                                 cipher::core::ErrorDomain::Numeric,
+                                                                 "mean exceeds double range"));
     }
     return result;
 }
 
-cipher::core::Result<double> variance(std::span<const double> values,
-                                      VarianceKind kind) noexcept {
+cipher::core::Result<double> variance(std::span<const double> values, VarianceKind kind) noexcept {
     const auto average = mean(values);
     if (!average) return cipher::core::unexpected(average.error());
     if (kind == VarianceKind::Sample && values.size() < 2) {
@@ -45,9 +43,9 @@ cipher::core::Result<double> variance(std::span<const double> values,
     const auto divisor = values.size() - (kind == VarianceKind::Sample ? 1 : 0);
     const auto result = static_cast<double>(squared / divisor);
     if (!std::isfinite(result)) {
-        return cipher::core::unexpected(cipher::core::make_error(
-            cipher::core::ErrorCode::Overflow, cipher::core::ErrorDomain::Numeric,
-            "variance exceeds double range"));
+        return cipher::core::unexpected(cipher::core::make_error(cipher::core::ErrorCode::Overflow,
+                                                                 cipher::core::ErrorDomain::Numeric,
+                                                                 "variance exceeds double range"));
     }
     return result;
 }

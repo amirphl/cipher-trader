@@ -1,8 +1,7 @@
 #pragma once
 
-#include <cipher/core/error.hpp>
-
 #include <array>
+#include <cipher/core/error.hpp>
 #include <compare>
 #include <cstddef>
 #include <optional>
@@ -14,19 +13,21 @@ namespace cipher::core {
 
 template <typename Tag>
 class StrongId {
-public:
+   public:
     static Result<StrongId> parse(std::string_view text) noexcept {
         if (text.size() != 36) {
-            return cipher::core::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
-                                              "strong ID must contain 36 canonical characters"));
+            return cipher::core::unexpected(
+                make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
+                           "strong ID must contain 36 canonical characters"));
         }
         StrongId id;
         std::size_t output = 0;
         for (std::size_t index = 0; index < text.size();) {
             if (index == 8 || index == 13 || index == 18 || index == 23) {
                 if (text[index] != '-') {
-                    return cipher::core::unexpected(make_error(
-                        ErrorCode::ParseFailed, ErrorDomain::Core, "strong ID hyphen is misplaced"));
+                    return cipher::core::unexpected(make_error(ErrorCode::ParseFailed,
+                                                               ErrorDomain::Core,
+                                                               "strong ID hyphen is misplaced"));
                 }
                 index += 1;
                 continue;
@@ -34,8 +35,9 @@ public:
             const auto high = nibble(text[index]);
             const auto low = nibble(text[index + 1]);
             if (!high || !low) {
-                return cipher::core::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
-                                                  "strong ID requires lowercase hexadecimal"));
+                return cipher::core::unexpected(
+                    make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
+                               "strong ID requires lowercase hexadecimal"));
             }
             id.bytes_[output++] = static_cast<std::byte>((*high << 4U) | *low);
             index += 2;
@@ -62,7 +64,7 @@ public:
     [[nodiscard]] bool is_nil() const noexcept { return bytes_ == std::array<std::byte, 16>{}; }
     friend bool operator==(const StrongId&, const StrongId&) = default;
 
-private:
+   private:
     std::array<std::byte, 16> bytes_{};
 
     static std::optional<unsigned int> nibble(char value) noexcept {

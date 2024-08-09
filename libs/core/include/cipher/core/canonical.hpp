@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cipher/core/error.hpp>
-
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -14,7 +13,7 @@ namespace cipher::core {
 inline constexpr std::size_t kMaxCanonicalPayload = 16U * 1024U * 1024U;
 
 class CanonicalWriter {
-public:
+   public:
     void u8(std::uint8_t value);
     void boolean(bool value) { u8(value ? 1 : 0); }
     void u16(std::uint16_t value);
@@ -25,14 +24,14 @@ public:
     Result<void> text(std::string_view value);
     [[nodiscard]] std::span<const std::byte> bytes() const noexcept { return output_; }
 
-private:
+   private:
     template <typename UInt>
     void little_endian(UInt value, std::size_t width);
     std::vector<std::byte> output_;
 };
 
 class CanonicalReader {
-public:
+   public:
     explicit CanonicalReader(std::span<const std::byte> input) : input_(input) {}
     Result<std::uint8_t> u8();
     Result<bool> boolean();
@@ -44,7 +43,7 @@ public:
     Result<std::string> text(std::size_t max_length);
     [[nodiscard]] bool finish() const noexcept { return offset_ == input_.size(); }
 
-private:
+   private:
     template <typename UInt>
     Result<UInt> little_endian(std::size_t width);
     std::span<const std::byte> input_;

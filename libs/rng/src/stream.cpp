@@ -1,8 +1,7 @@
-#include <cipher/rng/stream.hpp>
-
 #include <cipher/core/canonical.hpp>
 #include <cipher/core/digest.hpp>
 #include <cipher/rng/philox.hpp>
+#include <cipher/rng/stream.hpp>
 
 namespace cipher::rng {
 
@@ -26,12 +25,11 @@ AddressableStream::AddressableStream(StreamKey key) noexcept {
 
 cipher::core::Result<std::uint64_t> AddressableStream::at(
     std::uint64_t logical_index) const noexcept {
-    const auto output = Philox4x32_10::draw(
-        {static_cast<std::uint32_t>(logical_index),
-         static_cast<std::uint32_t>(logical_index >> 32U), 0, 0},
-        key_);
-    return static_cast<std::uint64_t>(output[0]) |
-           (static_cast<std::uint64_t>(output[1]) << 32U);
+    const auto output =
+        Philox4x32_10::draw({static_cast<std::uint32_t>(logical_index),
+                             static_cast<std::uint32_t>(logical_index >> 32U), 0, 0},
+                            key_);
+    return static_cast<std::uint64_t>(output[0]) | (static_cast<std::uint64_t>(output[1]) << 32U);
 }
 
 }  // namespace cipher::rng

@@ -1,10 +1,9 @@
-#include <CLI/CLI.hpp>
 #include <fmt/format.h>
 
+#include <CLI/CLI.hpp>
+#include <cipher/core/build_info.hpp>
 #include <map>
 #include <string>
-
-#include <cipher/core/build_info.hpp>
 
 #include "doctor.hpp"
 
@@ -16,11 +15,10 @@ int main(int argc, char** argv) {
     auto* doctor = app.add_subcommand("doctor", "Validate the native runtime");
     cipher::apps::OutputFormat output = cipher::apps::OutputFormat::human;
     doctor->add_option("--output", output, "Output format: human or json")
-        ->transform(CLI::CheckedTransformer(
-            std::map<std::string, cipher::apps::OutputFormat>{
-                {"human", cipher::apps::OutputFormat::human},
-                {"json", cipher::apps::OutputFormat::json},
-            }));
+        ->transform(CLI::CheckedTransformer(std::map<std::string, cipher::apps::OutputFormat>{
+            {"human", cipher::apps::OutputFormat::human},
+            {"json", cipher::apps::OutputFormat::json},
+        }));
 
     try {
         app.parse(argc, argv);

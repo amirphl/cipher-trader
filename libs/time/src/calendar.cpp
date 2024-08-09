@@ -1,13 +1,10 @@
 #include <cipher/core/wide_integer.hpp>
 #include <cipher/time/calendar.hpp>
-
 #include <limits>
 
 namespace cipher::time {
 namespace {
-bool leap_year(int year) noexcept {
-    return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-}
+bool leap_year(int year) noexcept { return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0); }
 }  // namespace
 
 cipher::core::Result<std::int64_t> days_from_civil(CivilDate date) noexcept {
@@ -55,8 +52,8 @@ cipher::core::Result<CivilDate> civil_from_days(std::int64_t days) noexcept {
     return CivilDate{static_cast<int>(year), static_cast<int>(month), static_cast<int>(day)};
 }
 
-cipher::core::Result<std::int64_t> civil_to_unix_nanoseconds(
-    CivilDate date, int hour, int minute, int second, int nanosecond) noexcept {
+cipher::core::Result<std::int64_t> civil_to_unix_nanoseconds(CivilDate date, int hour, int minute,
+                                                             int second, int nanosecond) noexcept {
     if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59 ||
         nanosecond < 0 || nanosecond >= 1000000000) {
         return cipher::core::unexpected(cipher::core::make_error(
@@ -67,7 +64,8 @@ cipher::core::Result<std::int64_t> civil_to_unix_nanoseconds(
     if (!days) {
         return cipher::core::unexpected(days.error());
     }
-    const auto value = static_cast<cipher::core::WideInt>(*days) * 86400 + hour * 3600 + minute * 60 + second;
+    const auto value =
+        static_cast<cipher::core::WideInt>(*days) * 86400 + hour * 3600 + minute * 60 + second;
     const auto nanoseconds = value * 1000000000 + nanosecond;
     if (nanoseconds < std::numeric_limits<std::int64_t>::min() ||
         nanoseconds > std::numeric_limits<std::int64_t>::max()) {

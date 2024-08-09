@@ -1,8 +1,7 @@
 #pragma once
 
-#include <cipher/core/error.hpp>
-
 #include <array>
+#include <cipher/core/error.hpp>
 #include <cstdint>
 #include <string_view>
 
@@ -16,14 +15,16 @@ struct StreamKey {
 };
 
 class AddressableStream {
-public:
+   public:
     explicit AddressableStream(StreamKey key) noexcept;
-    [[nodiscard]] cipher::core::Result<std::uint64_t> at(std::uint64_t logical_index) const noexcept;
-    [[nodiscard]] cipher::core::Result<std::uint64_t> cursor(std::uint64_t logical_index) const noexcept {
+    [[nodiscard]] cipher::core::Result<std::uint64_t> at(
+        std::uint64_t logical_index) const noexcept;
+    [[nodiscard]] cipher::core::Result<std::uint64_t> cursor(
+        std::uint64_t logical_index) const noexcept {
         return at(logical_index);
     }
 
-private:
+   private:
     std::array<std::uint32_t, 2> key_{};
 };
 

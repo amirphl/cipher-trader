@@ -23,7 +23,7 @@ struct Field {
 };
 
 class Logger {
-public:
+   public:
     using Sink = std::function<void(std::string_view)>;
 
     Logger();
@@ -31,7 +31,7 @@ public:
 
     void log(Level level, std::string_view event, std::span<const Field> fields = {}) const;
 
-private:
+   private:
     Sink sink_;
 };
 

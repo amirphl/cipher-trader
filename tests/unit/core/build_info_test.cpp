@@ -1,6 +1,6 @@
-#include <cipher/core/build_info.hpp>
-
 #include <gtest/gtest.h>
+
+#include <cipher/core/build_info.hpp>
 
 namespace {
 

@@ -1,10 +1,9 @@
-#include <cipher/core/canonical.hpp>
-#include <cipher/core/config.hpp>
-#include <cipher/core/digest.hpp>
-
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cipher/core/canonical.hpp>
+#include <cipher/core/config.hpp>
+#include <cipher/core/digest.hpp>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -42,10 +41,9 @@ TEST(Canonical, EncodesIntegersLittleEndianAndRejectsTruncation) {
 
 TEST(Digest, MatchesStandardSha256AbcVector) {
     constexpr std::string_view input = "abc";
-    const auto digest = cipher::core::sha256(std::span<const std::byte>{
-        reinterpret_cast<const std::byte*>(input.data()), input.size()});
-    EXPECT_EQ(digest.to_hex(),
-              "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    const auto digest = cipher::core::sha256(
+        std::span<const std::byte>{reinterpret_cast<const std::byte*>(input.data()), input.size()});
+    EXPECT_EQ(digest.to_hex(), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 }
 
 TEST(Config, SortsFieldsAndHashesCanonicalRedactedRepresentation) {
@@ -64,8 +62,9 @@ TEST(Config, SortsFieldsAndHashesCanonicalRedactedRepresentation) {
     EXPECT_EQ(first->redacted_display().find("super-secret"), std::string::npos);
     EXPECT_NE(first->redacted_display().find("[REDACTED]"), std::string::npos);
     EXPECT_FALSE(ConfigSet::create({
-        {"same", ConfigValue{1}, ConfigSource::Default, false},
-        {"same", ConfigValue{2}, ConfigSource::Cli, false},
-    }).has_value());
+                                       {"same", ConfigValue{1}, ConfigSource::Default, false},
+                                       {"same", ConfigValue{2}, ConfigSource::Cli, false},
+                                   })
+                     .has_value());
 }
 }  // namespace

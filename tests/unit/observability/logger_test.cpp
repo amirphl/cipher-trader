@@ -1,10 +1,9 @@
-#include <cipher/observability/logger.hpp>
+#include <gtest/gtest.h>
 
 #include <array>
+#include <cipher/observability/logger.hpp>
 #include <string>
 #include <string_view>
-
-#include <gtest/gtest.h>
 
 namespace {
 
@@ -55,10 +54,14 @@ bool valid_utf8(std::string_view input) {
             continue;
         }
         std::size_t length = 0;
-        if ((lead & 0xe0) == 0xc0) length = 2;
-        else if ((lead & 0xf0) == 0xe0) length = 3;
-        else if ((lead & 0xf8) == 0xf0) length = 4;
-        else return false;
+        if ((lead & 0xe0) == 0xc0)
+            length = 2;
+        else if ((lead & 0xf0) == 0xe0)
+            length = 3;
+        else if ((lead & 0xf8) == 0xf0)
+            length = 4;
+        else
+            return false;
         if (index + length > input.size()) return false;
         for (std::size_t offset = 1; offset < length; ++offset) {
             if ((static_cast<unsigned char>(input[index + offset]) & 0xc0) != 0x80) return false;

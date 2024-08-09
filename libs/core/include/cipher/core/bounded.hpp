@@ -1,9 +1,8 @@
 #pragma once
 
-#include <cipher/core/error.hpp>
-
 #include <algorithm>
 #include <array>
+#include <cipher/core/error.hpp>
 #include <cstddef>
 #include <optional>
 #include <span>
@@ -14,10 +13,8 @@ namespace cipher::core {
 
 template <typename T, std::size_t Capacity>
 class BoundedQueue {
-public:
-    Result<void> push(const T& value) {
-        return emplace(value);
-    }
+   public:
+    Result<void> push(const T& value) { return emplace(value); }
     Result<void> push(T&& value) { return emplace(std::move(value)); }
 
     std::optional<T> try_pop() {
@@ -35,12 +32,12 @@ public:
     [[nodiscard]] bool empty() const noexcept { return count_ == 0; }
     [[nodiscard]] bool full() const noexcept { return count_ == Capacity; }
 
-private:
+   private:
     template <typename U>
     Result<void> emplace(U&& value) {
         if (full()) {
-            return cipher::core::unexpected(make_error(ErrorCode::CapacityExceeded, ErrorDomain::Core,
-                                              "bounded queue is full"));
+            return cipher::core::unexpected(make_error(ErrorCode::CapacityExceeded,
+                                                       ErrorDomain::Core, "bounded queue is full"));
         }
         slots_[(head_ + count_) % Capacity].emplace(std::forward<U>(value));
         ++count_;
@@ -54,11 +51,12 @@ private:
 
 template <std::size_t Capacity>
 class BoundedBuffer {
-public:
+   public:
     Result<void> assign(std::span<const std::byte> input) {
         if (input.size() > Capacity) {
-            return cipher::core::unexpected(make_error(ErrorCode::CapacityExceeded, ErrorDomain::Core,
-                                              "input exceeds bounded buffer capacity"));
+            return cipher::core::unexpected(make_error(ErrorCode::CapacityExceeded,
+                                                       ErrorDomain::Core,
+                                                       "input exceeds bounded buffer capacity"));
         }
         std::copy_n(input.data(), input.size(), bytes_.data());
         size_ = input.size();
@@ -70,7 +68,7 @@ public:
     }
     [[nodiscard]] std::size_t size() const noexcept { return size_; }
 
-private:
+   private:
     std::array<std::byte, Capacity> bytes_{};
     std::size_t size_ = 0;
 };

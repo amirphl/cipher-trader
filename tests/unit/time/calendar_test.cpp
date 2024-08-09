@@ -1,6 +1,6 @@
-#include <cipher/time/calendar.hpp>
-
 #include <gtest/gtest.h>
+
+#include <cipher/time/calendar.hpp>
 
 namespace {
 using namespace cipher::time;

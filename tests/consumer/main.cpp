@@ -1,6 +1,5 @@
 #include <cipher/core/build_info.hpp>
 #include <cipher/observability/logger.hpp>
-
 #include <string>
 #include <string_view>
 
