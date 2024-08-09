@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from tools import check_prerequisites
 
@@ -49,6 +50,14 @@ class PrerequisiteTest(unittest.TestCase):
         compiler = next(check for check in checks if check.name == 'c++')
         self.assertFalse(compiler.ok)
         self.assertIn('14', compiler.message)
+
+    def test_cxx_environment_selects_compiler(self):
+        self.outputs[('clang++-18', '--version')] = 'Ubuntu clang version 18.1.8\n'
+        with patch.dict('os.environ', {'CXX': 'clang++-18'}):
+            checks = check_prerequisites.evaluate(self.runner)
+        compiler = next(check for check in checks if check.name == 'c++')
+        self.assertTrue(compiler.ok)
+        self.assertIn(('clang++-18', '--version'), self.calls)
 
     def test_missing_conan_is_actionable(self):
         del self.outputs[('conan', '--version')]
