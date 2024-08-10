@@ -1,8 +1,10 @@
 build/
+target/
+coverage/
+fuzz/artifacts/
+fuzz/corpus/
 .superpowers/
 .cache/
 __pycache__/
 *.py[cod]
-compile_commands.json
-CMakeUserPresets.json
 .DS_Store
