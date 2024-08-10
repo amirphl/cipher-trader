@@ -447,7 +447,7 @@ For each unit record owner, branch/changeset, schema/ADR versions, completed pac
 ## Current execution status
 
 - **IP-00 — Blocked:** probe and pure normalization tooling are implemented; real fixture generation/verification awaits a compatible pre-provisioned external reference environment.
-- **IP-01 — In progress:** native C++23 libraries, CLI, bootstrap, CI and install-tree consumer have local test evidence; Conan lockfile, remote CI and owner review remain open.
-- **IP-02 — In progress:** all planned exact-value, time, RNG, scalar-SIMD, security, event, foundational-schema, compatibility, and local Apple Clang test work is implemented. Cross-compiler GCC 14/Clang 18 execution, Linux fuzz/benchmark evidence, and owner review remain open; see `delivery/evidence/ip-02.md`.
+- **IP-01 — Gate evidence ready:** native C++23 libraries, CLI, bootstrap, locked dependencies, complete remote CI and install-tree consumer are green in run `49184325186`; owner review remains open.
+- **IP-02 — Gate evidence ready:** all planned exact-value, time, RNG, scalar-SIMD, security, event, foundational-schema, compatibility, local and remote compiler tests pass in run `49184325186`, including fuzz, benchmarks, formatting, and static analysis; owner review remains open.
 
 Detailed local evidence and blocker identities live in `delivery/evidence/ip-00-ip-01.md` and `delivery/evidence/ip-02.md`. No unit is marked `Promoted` by source presence or local tests alone.
