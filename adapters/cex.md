@@ -6,7 +6,7 @@ Provide common composition for CEX REST/WebSocket transports, authentication hoo
 
 ## Boundaries
 
-Shared code contains protocol-neutral mechanics only. Each venue owns endpoints, payload parsers, signatures, sequences, capability values, error mapping, and product variants. simdjson parses hot payloads directly into normalized facts; nlohmann/json is reserved for low-volume generation/control data. Boost.Asio/Beast/OpenSSL provide transport.
+Shared code contains protocol-neutral mechanics only. Each venue owns endpoints, payload parsers, signatures, sequences, capability values, error mapping, and product variants. simd-json parses hot payloads directly into normalized facts; serde_json is reserved for low-volume generation/control data. Tokio/reqwest/tokio-tungstenite/rustls provide transport.
 
 ## Certification
 
