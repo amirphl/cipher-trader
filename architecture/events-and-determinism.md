@@ -24,7 +24,7 @@ For each boundary the engine validates and applies source facts, updates market/
 
 ## Journal and replay
 
-Journal records use independently versioned schema/message IDs, envelopes, checksums, monotonic sequence numbers and explicit durability class; raw C++ layouts are never persisted. Replay detects gaps, duplicates, corrupt tails and unsupported versions. Snapshots record the last applied journal sequence. Recovery never treats a snapshot as proof of venue truth; live restart always reconciles.
+Journal records use independently versioned schema/message IDs, envelopes, checksums, monotonic sequence numbers and explicit durability class; raw Rust layouts are never persisted. Replay detects gaps, duplicates, corrupt tails and unsupported versions. Snapshots record the last applied journal sequence. Recovery never treats a snapshot as proof of venue truth; live restart always reconciles.
 
 ## Verification
 
