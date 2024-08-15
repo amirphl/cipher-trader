@@ -2,7 +2,7 @@
 
 ## Current status
 
-The repository is transitioning from documentation into the initial C++23 implementation. Follow `delivery/implementation-order.md` for the authoritative grouped sequence and `delivery/first-vertical-slice.md` for the first product slice. No performance, recovery, compatibility, or venue-certification claim is accepted from planning prose alone.
+The repository is transitioning from documentation into the initial Rust edition 2024 implementation. Follow `delivery/implementation-order.md` for the authoritative grouped sequence and `delivery/first-vertical-slice.md` for the first product slice. No performance, recovery, compatibility, or venue-certification claim is accepted from planning prose alone.
 
 ## Implementation entry scope
 
@@ -22,7 +22,7 @@ The accelerated engine, broad indicator port, additional venues, full control pl
 
 The first implementation changeset must establish:
 
-- CMake/Conan presets and dependency lock; formatting, warnings, static analysis, and CI skeleton.
+- Cargo/Cargo presets and dependency lock; formatting, warnings, static analysis, and CI skeleton.
 - Versioned public schemas and compatibility fixtures listed in `architecture/schema-artifact-catalog.md`.
 - Accepted foundation ADRs under `docs/adr/`.
 - Executable golden fixtures extracted from the pinned Jesse revision.
