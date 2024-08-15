@@ -22,7 +22,7 @@ Budgets are tier/profile specific and measured for events/bytes per second, allo
 
 ## Portability
 
-The supported baseline is GCC 14+, Clang 18+, and current Apple Clang, using C++23 with extensions disabled. Ubuntu, Arch, and macOS use equivalent presets and locked dependencies. Feature-test checks protect uneven standard-library support.
+The supported baseline is Rust 1.100.0 using edition 2024 on Ubuntu, Arch, and macOS. `rust-toolchain.toml` selects rustfmt and Clippy, `Cargo.lock` pins dependencies, and CI verifies equivalent behavior across supported targets. Optional nightly-only capabilities are confined to sanitizer and fuzz jobs.
 
 ## Maintainability and extensibility
 
