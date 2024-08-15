@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This matrix records every conclusion from the full documentation review and assigns an owner, delivery priority and proof surface. P0 is required for the canonical implementation foundation, P1 builds the professional platform with the core rewrite, and P2 matures scale/asset coverage after stable contracts. The initial C++23 implementation is now in progress.
+This matrix records every conclusion from the full documentation review and assigns an owner, delivery priority and proof surface. P0 is required for the canonical implementation foundation, P1 builds the professional platform with the core rewrite, and P2 matures scale/asset coverage after stable contracts. The initial Rust edition 2024 implementation is now in progress.
 
 | Gap/conclusion | Owning documents and modules | Priority and proof |
 | --- | --- | --- |
