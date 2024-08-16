@@ -1,0 +1,23 @@
+[package]
+name = "cipher-benchmarks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+cipher-core.workspace = true
+cipher-numeric.workspace = true
+cipher-rng.workspace = true
+cipher-simd.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "foundation"
+harness = false
+
+[lints]
+workspace = true
