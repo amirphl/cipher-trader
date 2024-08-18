@@ -9,7 +9,7 @@ Deliver one tiny Jesse-compatible strategy through a deterministic canonical eng
 - Reconfirm the pinned Jesse commit and dependency lock; extract one minimal strategy and its candles/config/catalog.
 - Freeze expected orders, fills, balances, fees, PnL, metrics and known intentional corrections.
 - Create fixture/schema manifests with checksums, licenses and compatibility classifications.
-- Establish CMake/Conan presets, CI, formatting, static analysis, sanitizers and benchmark harness.
+- Establish Cargo/Cargo presets, CI, formatting, static analysis, sanitizers and benchmark harness.
 
 Gate: the Python oracle fixture runs reproducibly and the native skeleton builds/tests on the supported compiler matrix.
 
