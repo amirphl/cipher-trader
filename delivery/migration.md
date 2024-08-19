@@ -7,7 +7,7 @@ Follow `delivery/implementation-order.md` for the authoritative ordered units, g
 ## Phase gates
 
 0. Reconfirm the exact Jesse commit, features, APIs, numerical behavior, known bugs, fixtures and golden outputs. Establish canonical schemas/artifact owners and executable fixture manifests.
-1. Establish CMake/Conan/CI/style/static analysis, foundational schemas, core IDs, time, errors, exact numeric/config contracts and benchmark harness across platforms. Commit numeric performance objectives on reference hardware before optimized paths.
+1. Establish Cargo/Cargo/CI/style/static analysis, foundational schemas, core IDs, time, errors, exact numeric/config contracts and benchmark harness across platforms. Commit numeric performance objectives on reference hardware before optimized paths.
 2. Build assets/instruments/calendars plus multi-currency ledger, exact accounting, reservations and dormant FX/option readiness.
 3. Build event envelopes, source watermarks/heartbeats, sequencer, single-writer session, clocks, timers and queues; replay one file to byte-identical canonical state.
 4. Build tick-first market data, books, bars, sparse timelines, historical Parquet/DuckDB loading, quality and atomic dataset publication; prove gaps/holidays/no look-ahead.
@@ -35,4 +35,4 @@ Follow `delivery/implementation-order.md` for the authoritative ordered units, g
 
 ## Control
 
-Each phase has traceable requirements, ADRs, canonical schemas, threat/failure analysis, implementation tasks, tests, benchmarks, calibration where relevant, docs, migration/rollback and owner review. Side-by-side Python/C++ comparison remains until the corresponding capability is promoted. User data migration is rehearsed on copies and produces reconciliation reports.
+Each phase has traceable requirements, ADRs, canonical schemas, threat/failure analysis, implementation tasks, tests, benchmarks, calibration where relevant, docs, migration/rollback and owner review. Side-by-side Python/Rust comparison remains until the corresponding capability is promoted. User data migration is rehearsed on copies and produces reconciliation reports.
