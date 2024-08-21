@@ -10,7 +10,7 @@ Specify annualization calendar, sampling cadence, risk-free/required returns, co
 
 ## Trades and charts
 
-Closed trades are derived from fills/lots and retain all executions, allocations, fees, holding time, native/reporting currency, and provenance. Chart output is structured data: OHLCV, orders/fills, closed trades, equity, drawdown, monthly returns, user line/horizontal annotations, watch lists, and strategy extra panes. Frontend rendering is preferred; Matplot++ is optional for static PNG reports.
+Closed trades are derived from fills/lots and retain all executions, allocations, fees, holding time, native/reporting currency, and provenance. Chart output is structured data: OHLCV, orders/fills, closed trades, equity, drawdown, monthly returns, user line/horizontal annotations, watch lists, and strategy extra panes. Frontend rendering is preferred; plotters is optional for static PNG reports.
 
 ## Dependencies and boundaries
 
