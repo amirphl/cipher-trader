@@ -1,0 +1,33 @@
+[package]
+name = "cipher-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+cipher-core = { path = "../libs/core" }
+cipher-numeric = { path = "../libs/numeric" }
+cipher-time = { path = "../libs/time" }
+
+[[bin]]
+name = "id"
+path = "fuzz_targets/id.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "decimal"
+path = "fuzz_targets/decimal.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "timestamp"
+path = "fuzz_targets/timestamp.rs"
+test = false
+doc = false
