@@ -14,7 +14,7 @@ Credential schemas are adapter-declared and versioned; they cover API key/secret
 
 ## Control plane
 
-Support local password/token migration, secure password hashing, short-lived access/session tokens, rotation/revocation, RBAC, optional mTLS/service identity, and authorization on REST, WS, downloads, and destructive operations. JWT uses jwt-cpp plus OpenSSL only where stateless tokens are appropriate.
+Support local password/token migration, secure password hashing, short-lived access/session tokens, rotation/revocation, RBAC, optional mTLS/service identity, and authorization on REST, WS, downloads, and destructive operations. JWT uses jsonwebtoken plus rustls only where stateless tokens are appropriate.
 
 ## Verification
 
