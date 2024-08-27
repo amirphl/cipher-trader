@@ -10,4 +10,4 @@ Market facts include trades, quotes, book snapshots/deltas, L3 add/modify/delete
 
 ## Boundaries and proof
 
-Envelopes carry schema ID/version, four timestamps as applicable, source sequence, ingestion sequence and provenance without exposing raw C++ layout. Registries reject reused IDs and unknown mandatory semantics. Round-trip, compatibility and fuzz fixtures cover every family before promotion.
+Envelopes carry schema ID/version, four timestamps as applicable, source sequence, ingestion sequence and provenance without exposing raw Rust layout. Registries reject reused IDs and unknown mandatory semantics. Round-trip, compatibility and fuzz fixtures cover every family before promotion.
