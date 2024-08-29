@@ -2,11 +2,11 @@
 
 ## Responsibility
 
-Port the entire Jesse technical-indicator surface and Rust acceleration into C++23 with documented batch and O(1)-where-possible streaming contracts, tick/bar source selection, numerical parity and registration into the shared `feature` graph/cache.
+Port the entire Jesse technical-indicator surface and Rust acceleration into Rust edition 2024 with documented batch and O(1)-where-possible streaming contracts, tick/bar source selection, numerical parity and registration into the shared `feature` graph/cache.
 
 ## API policy
 
-Each indicator declares required lookback, parameters/defaults/ranges, accepted source shape, scalar versus sequential result, named multi-output fields, warmup/NaN behavior, precision expectations, and thread/state behavior. Jesse-owned spans and structure-of-arrays are primary inputs. xtensor is a numerical aid, not the public market-data model.
+Each indicator declares required lookback, parameters/defaults/ranges, accepted source shape, scalar versus sequential result, named multi-output fields, warmup/NaN behavior, precision expectations, and thread/state behavior. Jesse-owned spans and structure-of-arrays are primary inputs. ndarray is a numerical aid, not the public market-data model.
 
 Indicators are grouped by moving average/smoothing, momentum/oscillator, trend/directional, volatility/bands/stops, volume/flow, statistics/regression, cycle/filter/DSP, price transforms/candles, and composite indicators. Shared kernels belong in `numeric` or a clearly named internal indicator component.
 
