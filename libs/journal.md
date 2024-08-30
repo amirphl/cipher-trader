@@ -6,7 +6,7 @@ Own append-only durable event streams, segment/index formats, integrity, durabil
 
 ## Format and lifecycle
 
-Every record carries schema/message IDs and versions, journal sequence, timestamps/provenance, payload length and checksum. Watermark transitions, boundary closure reasons, target/allocation/netting decisions, algorithm/model/routing activations and fencing epochs are first-class correlated records where applicable. Never persist raw C++ structs. Writers recover truncated tails, rotate segments atomically and acknowledge only at the configured durability boundary. Raw and normalized streams are distinguishable but correlatable.
+Every record carries schema/message IDs and versions, journal sequence, timestamps/provenance, payload length and checksum. Watermark transitions, boundary closure reasons, target/allocation/netting decisions, algorithm/model/routing activations and fencing epochs are first-class correlated records where applicable. Never persist raw Rust structs. Writers recover truncated tails, rotate segments atomically and acknowledge only at the configured durability boundary. Raw and normalized streams are distinguishable but correlatable.
 
 ## Verification
 
