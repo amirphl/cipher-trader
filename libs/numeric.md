@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Provide shared numerical building blocks that do not belong to a technical indicator or financial domain: checked scaled-integer arithmetic support, decimal scaling/rounding helpers, descriptive statistics, regression, rank operations, DSP filters, numerical execution modes and narrow Eigen/xtensor/Boost.Math adapters. Addressable randomness belongs to `rng`, broad research validation to `statistics` and CPU dispatch to `simd`.
+Provide shared numerical building blocks that do not belong to a technical indicator or financial domain: checked scaled-integer arithmetic support, decimal scaling/rounding helpers, descriptive statistics, regression, rank operations, DSP filters, numerical execution modes and narrow nalgebra/ndarray/statrs adapters. Addressable randomness belongs to `rng`, broad research validation to `statistics` and CPU dispatch to `simd`.
 
 ## Numeric policy
 
@@ -12,7 +12,7 @@ Floating algorithms define input length, NaN/missing behavior, degrees of freedo
 
 ## Dependencies
 
-Use Eigen for linear algebra, xtensor selectively for NumPy-like multidimensional operations, and Boost.Math for distributions/special functions. Jesse-owned spans and structure-of-arrays remain the hot-path data model. No pandas-like abstraction is introduced.
+Use nalgebra for linear algebra, ndarray selectively for NumPy-like multidimensional operations, and statrs for distributions/special functions. Cipher Trader-owned slices and structure-of-arrays remain the hot-path data model. No pandas-like abstraction is introduced.
 
 ## Implementation and proof
 
