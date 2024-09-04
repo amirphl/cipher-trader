@@ -10,4 +10,4 @@ Each draw is addressed by reproducibility seed, trial, named stream and logical 
 
 ## Verification
 
-Prove identical streams across supported compilers, CPU dispatch paths, chunk sizes, process layouts and worker counts. Test stream separation, index overflow, rejection sampling and version migration. Existing `numeric/random-streams` becomes a compatibility facade and then retires.
+Prove identical streams across supported Rust targets, CPU dispatch paths, chunk sizes, process layouts and worker counts. Test stream separation, index overflow, rejection sampling and version migration. Existing `numeric/random-streams` becomes a compatibility facade and then retires.
