@@ -1,10 +1,10 @@
-Yes. I would treat this as **Jesse Next**, not as “translate every Python file into C++.”
+Yes. I would treat this as **Jesse Next**, not as “translate every Python file into Rust.”
 
 The current Jesse core is already a fairly broad system: backtesting, optimization, Monte Carlo analysis, significance testing, ML/research workflows, persistence, API/dashboard support, exchange abstractions, candle processing, and a separate Rust acceleration layer. The current package is version 3.1.1, while some live functionality belongs to the wider Jesse ecosystem rather than this repository alone. ([GitHub][1])
 
 The right objective is therefore:
 
-> **Preserve Jesse's important behavior and UX, but redesign its internals around a deterministic, multi-asset, event-driven C++23 trading engine.**
+> **Preserve Jesse's important behavior and UX, but redesign its internals around a deterministic, multi-asset, event-driven Rust edition 2024 trading engine.**
 
 I would **not** preserve the current internal architecture.
 
@@ -124,7 +124,7 @@ These are understandable in an organically grown Python framework, but they are 
 ## Explicitly do **not** port
 
 ```text
-Python Jesse                           New C++ Jesse
+Python Jesse                           New Rust Jesse
 ──────────────────────────────────────────────────────────────────────
 global store                  ─────►   Session-owned State
 global router                 ─────►   immutable SessionConfig
@@ -132,10 +132,10 @@ global mutable config         ─────►   typed configuration
 Peewee Model = domain object  ─────►   Domain ≠ Persistence
 huge Strategy class           ─────►   Strategy + Context + services
 Spot/Futures subclasses       ─────►   instrument/account models
-stringly typed domain         ─────►   enum class / strong types
+stringly typed domain         ─────►   enum / strong types
 float accounting             ─────►   exact fixed-point accounting
 special sparse replay         ─────►   native timestamp event engine
-Python + Rust hot paths       ─────►   C++ native kernels
+Python + Rust hot paths       ─────►   Rust native kernels
 exchange == execution model   ─────►   Venue + Instrument + Mechanism
 ```
 
@@ -194,10 +194,12 @@ On-chain transaction
 
 Do **not** create another architecture where this is represented as:
 
-```cpp
-if (exchange_type == "spot")
-else if (exchange_type == "futures")
-...
+```rust
+match execution_mechanism {
+    ExecutionMechanism::Clob => route_order(intent),
+    ExecutionMechanism::Amm => route_swap(intent),
+    ExecutionMechanism::Rfq => route_quote_request(intent),
+}
 ```
 
 That becomes painful as soon as FX, options, and DEX enter the picture.
@@ -210,14 +212,14 @@ I'd use a common `Instrument` plus strongly typed specifications.
 
 Conceptually:
 
-```cpp
-using InstrumentSpec = std::variant<
-    SpotSpec,
-    PerpetualSpec,
-    FutureSpec,
-    FxSpotSpec,
-    OptionSpec
->;
+```rust
+enum InstrumentSpec {
+    Spot(SpotSpec),
+    Perpetual(PerpetualSpec),
+    Future(FutureSpec),
+    FxSpot(FxSpotSpec),
+    Option(OptionSpec),
+}
 ```
 
 Common metadata:
@@ -277,7 +279,7 @@ settlement currency
 exercise rules
 ```
 
-Note that Jesse currently has a model named `Option`, but it is essentially a generic persisted option/config record, not a full financial-options contract model. Options therefore need to be designed as an actual domain concept in the C++ version.
+Note that Jesse currently has a model named `Option`, but it is essentially a generic persisted option/config record, not a full financial-options contract model. Options therefore need to be designed as an actual domain concept in the Rust version.
 
 ---
 
@@ -369,7 +371,7 @@ Ticks
 
 Backed by scaled integers.
 
-Multiplication should use a larger intermediate such as `__int128`.
+Multiplication should use a larger intermediate such as `i128`.
 
 For EVM-specific raw token quantities you may additionally need 256-bit integer arithmetic inside the DEX subsystem.
 
@@ -393,30 +395,26 @@ Everything entering the engine becomes an event.
 
 For example:
 
-```cpp
-using Event = std::variant<
-    TradeEvent,
-    QuoteEvent,
-    BookSnapshotEvent,
-    BookDeltaEvent,
-    BarEvent,
-
-    OrderAckEvent,
-    OrderRejectedEvent,
-    OrderCanceledEvent,
-    FillEvent,
-
-    FundingEvent,
-    TimerEvent,
-    SessionEvent,
-
-    ChainBlockEvent,
-    ChainReorgEvent,
-
-    OptionExpiryEvent,
-    ExerciseEvent,
-    AssignmentEvent
->;
+```rust
+enum Event {
+    Trade(TradeEvent),
+    Quote(QuoteEvent),
+    BookSnapshot(BookSnapshotEvent),
+    BookDelta(BookDeltaEvent),
+    Bar(BarEvent),
+    OrderAck(OrderAckEvent),
+    OrderRejected(OrderRejectedEvent),
+    OrderCanceled(OrderCanceledEvent),
+    Fill(FillEvent),
+    Funding(FundingEvent),
+    Timer(TimerEvent),
+    Session(SessionEvent),
+    ChainBlock(ChainBlockEvent),
+    ChainReorg(ChainReorgEvent),
+    OptionExpiry(OptionExpiryEvent),
+    Exercise(ExerciseEvent),
+    Assignment(AssignmentEvent),
+}
 ```
 
 Then:
@@ -503,7 +501,7 @@ Research:
 For example:
 
 ```text
-                Asio I/O threads
+                Tokio I/O tasks
                  /     |      \
              Binance Bybit    FX
                 \      |      /
@@ -529,11 +527,11 @@ I would make the repository approximately:
 
 ```text
 jesse/
-├── CMakeLists.txt
-├── CMakePresets.json
-├── conanfile.py
-├── .clang-format
-├── .clang-tidy
+├── Cargo.toml
+├── Cargo.lock
+├── rust-toolchain.toml
+├── rustfmt.toml
+├── clippy.toml
 ├── .editorconfig
 │
 ├── apps/
@@ -653,7 +651,7 @@ Ethereum RPC
 
 must never leak into `core`.
 
-This should be enforceable through distinct CMake targets rather than merely convention.
+This should be enforceable through distinct Cargo targets rather than merely convention.
 
 ---
 
@@ -663,18 +661,15 @@ Do not replicate the existing ~large all-in-one Strategy object.
 
 I'd have:
 
-```cpp
-class Strategy {
-public:
-    virtual ~Strategy() = default;
-
-    virtual void on_start(StrategyContext&) {}
-    virtual void on_bar(const BarEvent&, StrategyContext&) {}
-    virtual void on_quote(const QuoteEvent&, StrategyContext&) {}
-    virtual void on_fill(const FillEvent&, StrategyContext&) {}
-    virtual void on_timer(const TimerEvent&, StrategyContext&) {}
-    virtual void on_stop(StrategyContext&) {}
-};
+```rust
+trait Strategy {
+    fn on_start(&mut self, _ctx: &mut StrategyContext) {}
+    fn on_bar(&mut self, _event: &BarEvent, _ctx: &mut StrategyContext) {}
+    fn on_quote(&mut self, _event: &QuoteEvent, _ctx: &mut StrategyContext) {}
+    fn on_fill(&mut self, _event: &FillEvent, _ctx: &mut StrategyContext) {}
+    fn on_timer(&mut self, _event: &TimerEvent, _ctx: &mut StrategyContext) {}
+    fn on_stop(&mut self, _ctx: &mut StrategyContext) {}
+}
 ```
 
 `StrategyContext` provides controlled access to:
@@ -692,8 +687,8 @@ parameters()
 
 Crucially:
 
-```cpp
-ctx.orders().submit(...);
+```rust
+ctx.orders().submit(intent)?;
 ```
 
 rather than:
@@ -708,7 +703,7 @@ strategy modifies global store
 
 One of Jesse's strengths is the strategy ergonomics.
 
-Don't sacrifice that just because it's C++.
+Don't sacrifice that just because it's Rust.
 
 I would actually provide **two strategy APIs**.
 
@@ -716,13 +711,12 @@ I would actually provide **two strategy APIs**.
 
 Event-driven:
 
-```cpp
-void MyStrategy::on_bar(
-    const BarEvent& bar,
-    StrategyContext& ctx)
-{
-    if (...) {
-        ctx.orders().submit(...);
+```rust
+impl Strategy for MyStrategy {
+    fn on_bar(&mut self, bar: &BarEvent, ctx: &mut StrategyContext) {
+        if self.should_enter(bar) {
+            let _ = ctx.orders().submit(self.entry_intent(bar));
+        }
     }
 }
 ```
@@ -731,13 +725,14 @@ void MyStrategy::on_bar(
 
 A Jesse-like facade:
 
-```cpp
-class GoldenCross : public SimpleStrategy {
-public:
-    bool should_long() override;
-    void go_long() override;
-    void update_position() override;
-};
+```rust
+struct GoldenCross;
+
+impl SimpleStrategy for GoldenCross {
+    fn should_long(&self) -> bool { /* strategy decision */ }
+    fn go_long(&mut self, ctx: &mut StrategyContext) { /* submit target */ }
+    fn update_position(&mut self, ctx: &mut StrategyContext) { /* reconcile */ }
+}
 ```
 
 Internally this is translated into the new event/OMS API.
@@ -797,9 +792,10 @@ is impossible.
 
 Don't write code like:
 
-```cpp
-if (venue == Binance) ...
-else if (venue == Bybit) ...
+```rust
+if venue == VenueId::BINANCE {
+    // venue-specific dispatch is forbidden; query capabilities instead
+}
 ```
 
 Define capabilities.
@@ -912,7 +908,7 @@ triple swap
 
 ## FIX
 
-For institutional/broker FX connectivity, QuickFIX is the obvious adapter candidate. It is a mature open-source C++ FIX engine supporting FIX protocol generations through modern FIXT/FIX versions. ([GitHub][2])
+For institutional/broker FX connectivity, QuickFIX is the obvious adapter candidate. It is a mature open-source Rust FIX engine supporting FIX protocol generations through modern FIXT/FIX versions. ([GitHub][2])
 
 But QuickFIX belongs under:
 
@@ -932,21 +928,17 @@ Options should be a first-class asset model rather than patched onto futures.
 
 At minimum:
 
-```cpp
+```rust
 struct OptionSpec {
-    InstrumentId underlying;
-
-    OptionRight right;       // call / put
-    ExerciseStyle style;     // European / American / etc.
-
-    Price strike;
-    TimePoint expiry;
-
-    MoneyCurrency settlement_currency;
-    Decimal contract_multiplier;
-
-    SettlementType settlement_type;
-};
+    underlying: InstrumentId,
+    right: OptionRight,
+    style: ExerciseStyle,
+    strike: Price,
+    expiry: Timestamp<NormalizedDomain>,
+    settlement_currency: CurrencyId,
+    contract_multiplier: Decimal,
+    settlement_type: SettlementType,
+}
 ```
 
 Then support market data:
@@ -1025,7 +1017,7 @@ I would use QuantLib for:
 * volatility surfaces;
 * date/calendar functionality where appropriate.
 
-QuantLib remains a major open-source C++ quantitative-finance library and is actively maintained. ([GitHub][3])
+QuantLib remains a major open-source Rust quantitative-finance library and is actively maintained. ([GitHub][3])
 
 But:
 
@@ -1041,8 +1033,8 @@ DEX is where a generic `Exchange` abstraction normally breaks.
 
 A Uniswap trade is not fundamentally:
 
-```cpp
-exchange.market_order(...)
+```rust
+exchange.market_order(request)
 ```
 
 It is:
@@ -1097,12 +1089,12 @@ TransactionReverted
 
 And execution requests should be something like:
 
-```cpp
-using ExecutionIntent = std::variant<
-    OrderIntent,
-    SwapIntent,
-    RfqIntent
->;
+```rust
+enum ExecutionIntent {
+    Order(OrderIntent),
+    Swap(SwapIntent),
+    Rfq(RfqIntent),
+}
 ```
 
 rather than pretending all execution is an order book.
@@ -1115,12 +1107,10 @@ Keys must not live inside exchange adapter logic.
 
 Define:
 
-```cpp
-class Signer {
-public:
-    virtual Expected<Signature>
-    sign(const SigningRequest&) = 0;
-};
+```rust
+trait Signer {
+    fn sign(&self, request: &SigningRequest) -> Result<Signature, SigningError>;
+}
 ```
 
 Implementations:
@@ -1168,7 +1158,7 @@ DEXConstantProductModel
 DEXConcentratedLiquidityModel
 ```
 
-This is far better than embedding every assumption inside `backtest_mode.cpp`.
+This is far better than embedding every assumption inside `backtest_mode.rs`.
 
 ---
 
@@ -1184,7 +1174,7 @@ Research/query layer:
 
 Simulation hot path:
 
-**native compact C++ arrays**
+**native compact Rust arrays**
 
 Flow:
 
@@ -1202,26 +1192,26 @@ simulation
 
 Example memory layout:
 
-```cpp
+```rust
 struct Bars {
-    std::vector<Timestamp> timestamp;
-    std::vector<double> open;
-    std::vector<double> high;
-    std::vector<double> low;
-    std::vector<double> close;
-    std::vector<double> volume;
-};
+    timestamp: Vec<Timestamp<NormalizedDomain>>,
+    open: Vec<f64>,
+    high: Vec<f64>,
+    low: Vec<f64>,
+    close: Vec<f64>,
+    volume: Vec<f64>,
+}
 ```
 
 This is usually better for vectorized indicator calculations than:
 
-```cpp
-std::vector<Bar>
+```rust
+Vec<Bar>
 ```
 
 for large research workloads.
 
-DuckDB has excellent Parquet support. Its maintainers explicitly distinguish the stable C API from its less-stable internal C++ API, so I would put a tiny C++ RAII wrapper around the **DuckDB C API**, rather than tying the project to DuckDB's internal C++ interfaces. ([DuckDB][4])
+DuckDB has excellent Parquet support. Use the locked `duckdb` Rust crate behind a small storage adapter and keep its types out of domain APIs. Upgrade the native DuckDB library only through the dependency review and compatibility gates. ([DuckDB][4])
 
 ---
 
@@ -1245,7 +1235,7 @@ saved reports
 optimization sessions
 ```
 
-`libpqxx` is a suitable native C++ PostgreSQL client and supports modern C++ and the target Unix-like platforms. ([GitHub][5])
+`sqlx` is a suitable native Rust PostgreSQL client and supports modern Rust and the target Unix-like platforms. ([GitHub][5])
 
 ### Parquet
 
@@ -1397,7 +1387,7 @@ and resolve discrepancies before resuming trading.
 Never:
 
 ```text
-std::queue growing forever
+`VecDeque<T>` growing forever
 ```
 
 Use explicit queue capacity and backpressure.
@@ -1518,9 +1508,10 @@ Never implement cryptographic primitives yourself.
 Use mature libraries such as:
 
 ```text
-OpenSSL
-libsodium
-libsecp256k1
+RustCrypto
+ring
+rustls
+secp256k1
 ```
 
 depending on the task.
@@ -1529,7 +1520,7 @@ depending on the task.
 
 # 28. Memory safety/security testing
 
-Even though this is C++, treat memory safety as a CI requirement.
+Even though this is Rust, treat memory safety as a CI requirement.
 
 Build configurations:
 
@@ -1551,7 +1542,7 @@ event deserialization
 snapshot recovery
 ```
 
-Use Clang libFuzzer.
+Use cargo-fuzz with libFuzzer and Rust sanitizers on supported nightly targets.
 
 ---
 
@@ -1605,7 +1596,7 @@ Prometheus plus optional OpenTelemetry is a reasonable stack.
 
 # 30. Performance architecture
 
-Do not make “C++ rewrite” synonymous with random low-level optimization.
+Do not make “Rust rewrite” synonymous with random low-level optimization.
 
 The biggest gains will come from architecture.
 
@@ -1627,8 +1618,8 @@ flat containers
 cache-friendly arrays
 single-writer state
 batch calculations
-string_view/span
-pmr for controlled allocations where useful
+&str and &[T] for borrowed views
+preallocated arenas/pools for controlled allocations where useful
 ```
 
 ---
@@ -1637,9 +1628,9 @@ pmr for controlled allocations where useful
 
 For exchange clients, I recommend:
 
-**Boost.Asio + Boost.Beast + OpenSSL**
+**Tokio + reqwest + tokio-tungstenite + rustls**
 
-Beast provides HTTP/WebSocket functionality on top of Asio and integrates with TLS through the Asio/OpenSSL ecosystem. ([Boost][6])
+Reqwest provides HTTP client functionality and tokio-tungstenite provides asynchronous WebSocket streams on Tokio; rustls supplies TLS without exposing native library types in domain interfaces. ([tokio-tungstenite][6])
 
 This gives you control over:
 
@@ -1663,7 +1654,7 @@ without introducing a huge framework into the trading hot path.
 
 For exchange data:
 
-**simdjson**
+**simd-json**
 
 Especially for large/high-frequency WebSocket JSON messages.
 
@@ -1677,7 +1668,7 @@ Do not build a massive generic JSON document first.
 
 For the dashboard/control-plane service, I would consider:
 
-**Drogon**
+**Axum**
 
 It provides asynchronous HTTP/WebSocket functionality and works across Linux/macOS/Windows. ([GitHub][7])
 
@@ -1685,10 +1676,10 @@ So I'd separate:
 
 ```text
 traderd:
-    Boost.Asio/Beast
+    Tokio/reqwest/tokio-tungstenite
 
 apid:
-    Drogon
+    Axum
 ```
 
 The HTTP server convenience framework stays outside your latency-sensitive engine.
@@ -1699,31 +1690,30 @@ The HTTP server convenience framework stays outside your latency-sensitive engin
 
 | Purpose           | Recommended                                        |
 | ----------------- | -------------------------------------------------- |
-| Build             | CMake                                              |
-| Build executor    | Ninja                                              |
-| Dependencies      | Conan 2                                            |
-| HTTP/WS client    | Boost.Asio + Beast                                 |
-| TLS               | OpenSSL                                            |
-| Hot JSON          | simdjson                                           |
-| Control API       | Drogon                                             |
-| Logging           | spdlog + fmt                                       |
-| PostgreSQL        | libpqxx                                            |
-| Historical format | Parquet                                            |
-| Analytical query  | DuckDB C API                                       |
-| Configuration     | toml++                                             |
-| CLI               | CLI11                                              |
-| Unit tests        | GoogleTest / GoogleMock                            |
-| Benchmarks        | Google Benchmark                                   |
+| Build             | Cargo                                              |
+| Dependencies      | Cargo.lock                                         |
+| HTTP/WS client    | reqwest + tokio-tungstenite on Tokio                |
+| TLS               | rustls                                             |
+| Hot JSON          | simd-json after measured review; otherwise serde_json |
+| Control API       | Axum                                               |
+| Logging           | project structured logger + `std::fmt`              |
+| PostgreSQL        | sqlx                                               |
+| Historical format | arrow-rs/parquet                                   |
+| Analytical query  | DuckDB Rust bindings                               |
+| Configuration     | serde + toml                                       |
+| CLI               | clap                                               |
+| Unit tests        | Rust built-in tests / trait-based test doubles      |
+| Benchmarks        | Criterion                                          |
 | Compression       | zstd                                               |
-| FX FIX            | QuickFIX                                           |
-| Options analytics | QuantLib                                           |
-| Metrics           | prometheus-cpp                                     |
-| Tracing           | OpenTelemetry C++                                  |
-| Fuzzing           | Clang libFuzzer                                    |
-| Crypto/TLS        | OpenSSL / libsodium                                |
-| EVM signing       | vetted secp256k1 implementation or external signer |
+| FX FIX            | reviewed Rust FIX implementation or approved FFI    |
+| Options analytics | Rust pricing kernels or approved QuantLib FFI       |
+| Metrics           | prometheus                                         |
+| Tracing           | OpenTelemetry Rust                                 |
+| Fuzzing           | cargo-fuzz                                         |
+| Crypto/TLS        | RustCrypto / ring / rustls                         |
+| EVM signing       | reviewed alloy/k256 components or external signer   |
 
-Conan 2's profiles, lockfiles, and cross-platform CMake integrations make it particularly appropriate for reproducible Linux/macOS development. ([docs.conan.io][8])
+Cargo's lockfile, target directory, features, and cross-platform toolchain integration make it appropriate for reproducible Linux/macOS development. ([Cargo][8])
 
 ---
 
@@ -1740,12 +1730,11 @@ NATS
 Redis
 Arrow
 Python
-Rust
 Java
 Node.js
 ```
 
-Some can be useful.
+These refer to optional integrations, not the selected Rust production language. Some can be useful.
 
 But the core engine should have minimal dependency surface.
 
@@ -1773,15 +1762,13 @@ This is an important one.
 
 You might be tempted to expose:
 
-```cpp
-class ExchangePlugin { ... };
+```rust
+trait ExchangePlugin { /* first-party in-process contract */ }
 ```
 
-through a `.so`/`.dylib`.
+Do not expose that trait through a `.so`/`.dylib` as the public third-party plugin ABI.
 
-Don't use raw C++ ABI as the public third-party plugin ABI.
-
-GCC/libstdc++, Clang/libc++, Apple Clang, compiler flags and different dependency versions can make C++ plugin ABI compatibility painful.
+Rust compiler versions, flags, dependency versions, and target architectures do not provide a stable public Rust ABI.
 
 Use:
 
@@ -1789,9 +1776,8 @@ Use:
 
 Something like conceptually:
 
-```cpp
-extern "C"
-const JessePluginV1* jesse_plugin_init();
+```rust
+unsafe extern "C" fn cipher_plugin_init() -> *const CipherPluginV1;
 ```
 
 with:
@@ -1806,12 +1792,12 @@ explicit structure sizes
 Then provide a nice:
 
 ```text
-jesse-plugin-sdk.hpp
+jesse-plugin-sdk.rs
 ```
 
-that wraps the C ABI in modern C++.
+that wraps the C ABI in modern Rust.
 
-Internally, first-party modules can use C++ directly.
+Internally, first-party modules can use Rust directly.
 
 ---
 
@@ -1850,81 +1836,24 @@ Use exactly the same top-level development commands everywhere.
 For example:
 
 ```bash
-conan install . --preset dev --build=missing
-cmake --preset dev
-cmake --build --preset dev
-ctest --preset dev
+cargo fetch --locked
+cargo build --workspace --locked
+cargo test --workspace --locked
 ```
 
-Commit:
-
-```text
-CMakePresets.json
-```
-
-Ignore:
-
-```text
-CMakeUserPresets.json
-```
+Commit `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `rustfmt.toml`, and `clippy.toml`. Ignore `target/` and local editor settings.
 
 ---
 
-# 39. Build presets
+# 39. Build profiles and quality targets
 
-I'd have:
-
-```text
-dev-clang
-dev-gcc
-release
-release-lto
-
-asan
-ubsan
-tsan
-
-coverage
-benchmark
-```
-
-Conan profiles:
-
-```text
-profiles/
-├── linux-gcc
-├── linux-clang
-├── macos-appleclang-arm64
-└── macos-appleclang-x86_64
-```
+Use Cargo's development, test, and release profiles, with thin LTO in release. Provide documented CI targets for formatting, Clippy, tests, coverage, AddressSanitizer/ThreadSanitizer where supported, benchmarks, and cargo-fuzz smoke. Pin the stable toolchain and use a separate dated nightly only for sanitizer/fuzz capabilities that require it.
 
 ---
 
-# 40. Compiler baseline
+# 40. Toolchain baseline
 
-Declare the project:
-
-```cmake
-CXX_STANDARD 23
-CXX_STANDARD_REQUIRED YES
-CXX_EXTENSIONS NO
-```
-
-But don't blindly assume every C++23 library facility is identically available in GCC, upstream Clang/libc++, and Apple Clang.
-
-C++23 compiler/library support remains uneven across implementations, particularly around newer standard-library functionality. ([Cppreference][9])
-
-I would initially CI against approximately:
-
-```text
-GCC 14+
-Clang 18+
-current Apple Clang/Xcode
-```
-
-and use feature-test macros where appropriate.
-
-Arch will naturally give you newer compilers; Ubuntu and macOS become your conservative compatibility gates.
+Pin Rust 1.100.0 and edition 2024 in `rust-toolchain.toml` and workspace package metadata. Use the standard library and locked crates consistently on Ubuntu and macOS. Rust edition 2024 defines the language baseline; optional nightly features are confined to explicit sanitizer/fuzz jobs and never required for production builds. ([Rust editions][9])
 
 ---
 
@@ -1939,164 +1868,78 @@ One command:
 should verify:
 
 ```text
-compiler
-CMake
-Ninja
-Conan
-Python needed by Conan only
+Rust 1.100.0
+Cargo
+rustfmt
+Clippy
+Python 3.10+ for oracle/tooling only
 ```
 
-It should not silently mutate the OS.
-
-Instead:
-
-```text
-Missing Ninja.
-
-Arch:
-    sudo pacman -S ninja
-
-Ubuntu:
-    sudo apt install ninja-build
-
-macOS:
-    brew install ninja
-```
-
-Then developers know exactly what's happening.
+It does not silently mutate the OS. Missing components produce OS-specific package guidance or `rustup toolchain install` / `rustup component add` commands.
 
 ---
 
-# 42. clangd everywhere
+# 42. rust-analyzer everywhere
 
-Generate:
-
-```text
-compile_commands.json
-```
-
-and support clangd as the standard language-server configuration.
-
-Works nicely with:
-
-* Zed;
-* VS Code;
-* CLion;
-* Neovim;
-* Emacs.
-
-So developer experience is nearly identical across Arch, Ubuntu, and macOS.
+Use rust-analyzer against the root Cargo workspace in Zed, VS Code, Neovim, Emacs, and other editors with Language Server Protocol support. Cargo supplies target and dependency information directly, so no generated compilation database is needed.
 
 ---
 
-# 43. C++ style
+# 43. Rust style
 
 I would adopt a clear house style rather than blindly using Google's entire guide.
 
 Suggested conventions:
 
 ```text
-namespace       snake_case
-class/struct    PascalCase
-enum            PascalCase
+modules         snake_case
+struct/enum     PascalCase
+traits          PascalCase
 functions       snake_case
 variables       snake_case
-constants       kPascalCase
-files           snake_case.hpp / snake_case.cpp
+constants       SCREAMING_SNAKE_CASE
+files           snake_case.rs
 ```
 
 For example:
 
-```cpp
-namespace jesse::execution {
+```rust
+pub struct OrderManager {
+    order_store: OrderStore,
+}
 
-class OrderManager {
-public:
-    [[nodiscard]]
-    auto submit_order(const OrderRequest& request)
-        -> std::expected<OrderId, OrderError>;
-
-private:
-    OrderStore order_store_;
-};
-
+impl OrderManager {
+    pub fn submit_order(&mut self, request: &OrderRequest) -> Result<OrderId, OrderError> {
+        self.order_store.submit(request)
+    }
 }
 ```
 
 ---
 
-# 44. C++ coding rules
+# 44. Rust coding rules
 
 I would enforce:
 
 ### Ownership
 
-Prefer:
-
-```cpp
-T
-std::unique_ptr<T>
-```
-
-Avoid:
-
-```cpp
-new
-delete
-```
-
-`std::shared_ptr` only where ownership truly is shared.
+Prefer owned values, `Box<T>` for explicit heap ownership, and borrowing with lifetimes. Use `Arc<T>` only where ownership truly is shared, and avoid manual memory management.
 
 ### Error handling
 
-For expected runtime failures:
-
-```cpp
-std::expected<T, Error>
-```
-
-Examples:
-
-```text
-order rejected
-network disconnected
-invalid symbol
-insufficient margin
-```
-
-Exceptions should represent truly exceptional/unrecoverable situations or be used by third-party APIs.
-
-Don't throw exceptions for normal order-state control flow.
+Expected runtime failures return `Result<T, Error>`, including order rejection, disconnection, invalid symbols, and insufficient margin. Panics indicate programmer bugs or unrecoverable invariant failures and never represent normal order-state control flow.
 
 ### Types
 
-Prefer:
+Prefer enums, `Option<T>`, `Result<T, E>`, `&str`, slices, `Vec<T>`, and explicit time-domain types. Use trait objects only at genuine dynamic boundaries.
 
-```cpp
-enum class
-std::chrono
-std::span
-std::string_view
-std::optional
-std::variant
-std::expected
-```
+### Modules
 
-### Headers
-
-No:
-
-```cpp
-using namespace std;
-```
-
-especially in headers.
+Keep implementation details private and export deliberate public types from `lib.rs`. Avoid wildcard imports in public interfaces.
 
 ### Dependencies
 
-Include what you use.
-
-Don't rely on transitive headers.
+Declare direct dependencies in each package manifest and do not rely on transitive crates.
 
 ### Interfaces
 
@@ -2120,14 +1963,14 @@ Not for every domain concept.
 
 Single canonical formatter:
 
-**clang-format**
+**rustfmt**
 
-Commit `.clang-format`.
+Commit `.rustfmt`.
 
 CI should run:
 
 ```bash
-clang-format --dry-run --Werror
+rustfmt --dry-run --Werror
 ```
 
 No style arguments in code review.
@@ -2140,7 +1983,7 @@ The formatter decides.
 
 Use:
 
-**clang-tidy**
+**Clippy**
 
 Important classes of checks:
 
@@ -2200,7 +2043,7 @@ run:
 ```text
 Python Jesse
       VS
-C++ Jesse
+Rust Jesse
 ```
 
 Compare:
@@ -2313,7 +2156,7 @@ For every indicator:
 ```text
 Python/Rust reference vectors
         ↓
-C++ implementation
+Rust implementation
         ↓
 numerical tolerance test
 ```
@@ -2355,7 +2198,7 @@ backtest wall-clock performance
 startup time
 ```
 
-Google Benchmark is appropriate for microbenchmarks.
+Criterion is appropriate for microbenchmarks.
 
 ---
 
@@ -2365,11 +2208,11 @@ Do not embed a large distributed computation framework into the engine.
 
 Define:
 
-```cpp
+```rust
 struct OptimizationTrial {
-    ParameterSet params;
-    uint64_t seed;
-};
+    params: ParameterSet,
+    seed: u64,
+}
 ```
 
 Then:
@@ -2424,7 +2267,7 @@ Python / sklearn / XGBoost / PyTorch
         ↓
 ONNX
         ↓
-C++ inference
+Rust inference
 ```
 
 This keeps the trading runtime lean while maintaining excellent ML interoperability.
@@ -2471,7 +2314,7 @@ This is the order I would follow.
 
 ## Phase 0 — Freeze the specification
 
-Before C++ implementation:
+Before Rust implementation:
 
 * pin an exact Jesse commit;
 * record current feature matrix;
@@ -2497,11 +2340,11 @@ golden/
 Implement:
 
 ```text
-CMake
-Conan
+Cargo
+Cargo
 CI
-clang-format
-clang-tidy
+rustfmt
+Clippy
 core types
 IDs
 errors
@@ -2516,12 +2359,10 @@ Gate:
 Arch
 Ubuntu
 macOS
-GCC
-Clang
-Apple Clang
+Rust 1.100.0 / edition 2024
 ```
 
-all compile the skeleton.
+all build and test the workspace.
 
 ---
 
@@ -2741,7 +2582,7 @@ Real market feeds
 +
 Real account feeds
 +
-C++ strategy
+Rust strategy
 -
 order transmission
 ```
@@ -2840,38 +2681,34 @@ Trading-engine decisions have long-term consequences, and six months later someb
 Every library gets:
 
 ```text
-include/jesse/<module>/
-src/
+Cargo.toml
+src/lib.rs
+src/<private modules>/
 tests/
-CMakeLists.txt
 ```
 
 Example:
 
 ```text
 libs/execution/
-├── include/
-│   └── jesse/
-│       └── execution/
-│           ├── order.hpp
-│           ├── order_manager.hpp
-│           └── venue.hpp
+├── Cargo.toml
 ├── src/
-│   ├── order.cpp
-│   └── order_manager.cpp
-├── tests/
-│   ├── order_test.cpp
-│   └── order_manager_test.cpp
-└── CMakeLists.txt
+│   ├── lib.rs
+│   ├── order.rs
+│   ├── order_manager.rs
+│   └── venue.rs
+└── tests/
+    ├── order.rs
+    └── order_manager.rs
 ```
 
 No generic:
 
 ```text
-utils.cpp
-helpers.cpp
-common.cpp
-misc.cpp
+utils.rs
+helpers.rs
+common.rs
+misc.rs
 ```
 
 dumping grounds.
@@ -2884,13 +2721,12 @@ The current Jesse has accumulated large helper/service modules; the new codebase
 
 At minimum:
 
-| OS             | Compiler         | Purpose                         |
+| OS             | Toolchain        | Purpose                         |
 | -------------- | ---------------- | ------------------------------- |
-| Ubuntu         | GCC              | primary GNU                     |
-| Ubuntu         | Clang            | LLVM/libstdc++                  |
-| macOS ARM64    | Apple Clang      | Apple Silicon                   |
-| macOS x86_64   | Apple Clang      | optional compatibility          |
-| Arch container | latest GCC/Clang | rolling/bleeding-edge detection |
+| Ubuntu         | Rust 1.100.0     | primary Linux gate              |
+| macOS ARM64    | Rust 1.100.0     | Apple Silicon                   |
+| macOS x86_64   | Rust 1.100.0     | optional compatibility          |
+| Arch container | Rust 1.100.0     | rolling distribution detection  |
 
 Separate jobs:
 
@@ -2956,9 +2792,9 @@ or systemd service
 Commit:
 
 ```text
-conanfile.py
-conan.lock
-CMakePresets.json
+Cargo.toml
+Cargo.lock
+rust-toolchain.toml
 ```
 
 Do not rely on developers having:
@@ -2972,11 +2808,9 @@ at arbitrary versions.
 The only significant system-level dependencies should ideally be:
 
 ```text
-compiler
-CMake
-Ninja
-Conan
-OS SDK
+Rust toolchain
+Cargo
+OS SDK for selected native FFI dependencies
 ```
 
 Everything else gets versioned through the package layer.
@@ -3016,10 +2850,10 @@ This list is important.
 * assume 24/7 markets;
 * assume one strategy = one symbol;
 * assume every execution venue is an order book;
-* expose STL containers across public plugin ABI;
+* expose Rust standard-library types or compiler-specific ABI across the public plugin C ABI;
 * persist every market tick synchronously to PostgreSQL;
 * put Redis/Kafka in the strategy hot path;
-* use multithreading everywhere just because C++ supports it;
+* use multithreading everywhere just because Rust supports it;
 * optimize before creating benchmarks;
 * implement DEX signing primitives yourself;
 * let a dashboard/API crash kill trading sessions.
@@ -3042,7 +2876,7 @@ If I wrote the project's architectural quality requirements, they'd look roughly
 | **Scalability**     | Parallel independent sessions/workers                    |
 | **Testability**     | Simulated clock, venue, market data, deterministic seeds |
 | **Extensibility**   | Instrument model + capability adapters + plugin ABI      |
-| **Portability**     | CMake/Conan, no Linux assumptions in core                |
+| **Portability**     | Cargo/Cargo, no Linux assumptions in core                |
 | **Observability**   | Structured logs, metrics, traces                         |
 | **Maintainability** | Explicit modules and dependency direction                |
 | **Auditability**    | Event journal and order lifecycle                        |
@@ -3054,7 +2888,7 @@ If I wrote the project's architectural quality requirements, they'd look roughly
 
 If I reduce everything above to **10 decisions**, they are:
 
-1. **C++23 modular monolith**, not microservices.
+1. **Rust edition 2024 modular monolith**, not microservices.
 2. **Same trading engine for backtest/paper/live.**
 3. **Timestamp/event-driven simulation from day one.**
 4. **Single-writer state per trading session.**
@@ -3073,60 +2907,60 @@ If I were starting the repository today, my initial `README` technology section 
 
 ```text
 Language:
-    C++23
+    Rust edition 2024
 
 Build:
-    CMake
-    Ninja
-    Conan 2
+    Cargo
+    Cargo.lock
+    rust-toolchain.toml
 
 Trading/network:
-    Boost.Asio
-    Boost.Beast
-    OpenSSL
-    simdjson
+    Tokio
+    reqwest
+    tokio-tungstenite
+    rustls
+    serde_json / reviewed simd-json
 
 Control plane:
-    Drogon
+    Axum
 
 Database:
     PostgreSQL
-    libpqxx
+    sqlx
 
 Historical/research data:
-    Parquet
-    DuckDB C API
+    arrow-rs / parquet
+    DuckDB Rust bindings
 
 Logging:
-    spdlog
-    fmt
+    project structured logger
+    std::fmt
 
 Configuration:
-    toml++
+    serde / toml
 
 CLI:
-    CLI11
+    clap
 
 Testing:
-    GoogleTest
-    GoogleMock
-    Google Benchmark
-    libFuzzer
-    ASan / UBSan / TSan
+    Rust built-in tests
+    trait-based test doubles
+    Criterion
+    cargo-fuzz
+    ASan / TSan / Miri where supported
 
 FX:
-    QuickFIX
+    reviewed Rust FIX implementation or approved QuickFIX FFI
 
 Options:
-    QuantLib
+    Rust pricing kernels or approved QuantLib FFI
 
 Observability:
-    prometheus-cpp
+    prometheus
     OpenTelemetry
 
 Packaging:
-    Conan lockfiles
-    CMake presets
+    Cargo packages and lockfiles
 ```
 
 ---
@@ -3224,9 +3058,9 @@ Implementation proceeds canonical-first with an early real-feed/paper/shadow ven
 [1]: https://github.com/jesse-ai/jesse/blob/master/setup.py "https://github.com/jesse-ai/jesse/blob/master/setup.py"
 [2]: https://github.com/quickfix/quickfix "https://github.com/quickfix/quickfix"
 [3]: https://github.com/lballabio/QuantLib "https://github.com/lballabio/QuantLib"
-[4]: https://duckdb.org/docs/current/clients/cpp "https://duckdb.org/docs/current/clients/cpp"
-[5]: https://github.com/jtv/libpqxx "https://github.com/jtv/libpqxx"
-[6]: https://www.boost.org/latest/libs/beast/doc/html/beast/using_io.html "https://www.boost.org/latest/libs/beast/doc/html/beast/using_io.html"
-[7]: https://github.com/drogonframework/drogon "https://github.com/drogonframework/drogon"
-[8]: https://docs.conan.io/2/tutorial.html "https://docs.conan.io/2/tutorial.html"
-[9]: https://en.cppreference.com/cpp/compiler_support/23 "https://en.cppreference.com/cpp/compiler_support/23"
+[4]: https://docs.rs/duckdb "https://docs.rs/duckdb"
+[5]: https://docs.rs/sqlx "https://docs.rs/sqlx"
+[6]: https://docs.rs/tokio-tungstenite "https://docs.rs/tokio-tungstenite"
+[7]: https://docs.rs/axum "https://docs.rs/axum"
+[8]: https://doc.rust-lang.org/cargo/ "https://doc.rust-lang.org/cargo/"
+[9]: https://doc.rust-lang.org/edition-guide/rust-2024/index.html "Rust 2024 edition"
