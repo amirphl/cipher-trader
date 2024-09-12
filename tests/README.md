@@ -1,12 +1,12 @@
 # Test architecture plan
 
-Testing is the migration control system, not a final phase. The Python Jesse baseline becomes a behavioral oracle through frozen fixtures; C++ domain correctness additionally uses model, property, fault, fuzz, sanitizer, recovery, and performance evidence.
+Testing is the migration control system, not a final phase. The Python Jesse baseline becomes a behavioral oracle through frozen fixtures; Rust domain correctness additionally uses model, property, fault, fuzz, sanitizer, recovery, and performance evidence.
 
 | Package | Scope |
 | --- | --- |
 | `unit` | Pure value, algorithm, state-machine, repository mapping, and adapter parser tests |
 | `integration` | Multiple libraries plus real PostgreSQL/files/local protocol simulators |
-| `parity` | Python-versus-C++ golden behavior and numerical vectors |
+| `parity` | Python-versus-Rust golden behavior and numerical vectors |
 | `property` | Invariants over generated event/order/accounting/market-data sequences |
 | `fuzz-security` | Untrusted parsers, ABI, state machines, serialization, and memory safety |
 | `recovery-chaos` | Crash boundaries, outages, reconnect, reconciliation, and durability |
