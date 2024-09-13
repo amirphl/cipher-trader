@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.25)
-project(cipher_consumer LANGUAGES CXX)
-find_package(CipherTrader CONFIG REQUIRED)
-add_executable(cipher_consumer main.cpp)
-target_link_libraries(cipher_consumer PRIVATE cipher::core cipher::observability)
-target_compile_features(cipher_consumer PRIVATE cxx_std_23)
