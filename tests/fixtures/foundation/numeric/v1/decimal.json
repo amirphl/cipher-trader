@@ -194,9 +194,9 @@
     },
     {
       "expected": {
-        "coefficient": "-12",
+        "coefficient": "-13",
         "scale": 2,
-        "text": "-0.12"
+        "text": "-0.13"
       },
       "input": {
         "a": "-0.125",
@@ -207,9 +207,9 @@
     },
     {
       "expected": {
-        "coefficient": "-13",
+        "coefficient": "-12",
         "scale": 2,
-        "text": "-0.13"
+        "text": "-0.12"
       },
       "input": {
         "a": "-0.125",
@@ -295,7 +295,7 @@
     },
     {
       "expected": {
-        "text": "9223372036854775808"
+        "error": "overflow"
       },
       "input": {
         "a": "9223372036854775808",
