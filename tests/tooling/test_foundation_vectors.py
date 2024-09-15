@@ -39,6 +39,22 @@ class FoundationVectorsTest(unittest.TestCase):
             capture_output=True, text=True, check=False)
         self.assertEqual(completed.returncode, 0, completed.stderr)
 
+    def test_signed_floor_and_ceiling_use_mathematical_direction(self):
+        from tools.foundation_vectors import evaluate
+
+        floor = evaluate({'op': 'rescale', 'a': '-0.125', 'scale': 2, 'rounding': 'floor'})
+        ceiling = evaluate({'op': 'rescale', 'a': '-0.125', 'scale': 2, 'rounding': 'ceiling'})
+        self.assertEqual('-13', floor['coefficient'])
+        self.assertEqual('-0.13', floor['text'])
+        self.assertEqual('-12', ceiling['coefficient'])
+        self.assertEqual('-0.12', ceiling['text'])
+
+    def test_parse_rejects_coefficients_outside_signed_64_bit(self):
+        from tools.foundation_vectors import evaluate
+
+        for text in ('9223372036854775808', '-9223372036854775809'):
+            self.assertEqual({'error': 'overflow'}, evaluate({'op': 'parse', 'a': text}))
+
     def test_rng_vectors_cover_known_answer_and_addressable_boundaries(self):
         completed = subprocess.run(
             [sys.executable, str(TOOL), 'verify', '--rng',
