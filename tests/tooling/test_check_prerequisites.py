@@ -1,19 +1,15 @@
 import unittest
-from unittest.mock import patch
 
 from tools import check_prerequisites
 
 
 class PrerequisiteTest(unittest.TestCase):
     def setUp(self):
-        self.cxx_environment = patch.dict('os.environ', {'CXX': 'c++'})
-        self.cxx_environment.start()
-        self.addCleanup(self.cxx_environment.stop)
         self.outputs = {
-            ('cmake', '--version'): 'cmake version 4.4.5\n',
-            ('ninja', '--version'): '1.13.2\n',
-            ('conan', '--version'): 'Conan version 2.30.0\n',
-            ('c++', '--version'): 'Apple clang version 17.0.0\n',
+            ('rustc', '--version'): 'rustc 1.100.0 (test)\n',
+            ('cargo', '--version'): 'cargo 1.100.0 (test)\n',
+            ('rustfmt', '--version'): 'rustfmt 1.11.0 (test)\n',
+            ('cargo', 'clippy', '--version'): 'clippy 0.1.100\n',
             ('python3', '--version'): 'Python 3.15.2\n',
         }
         self.calls = []
@@ -29,44 +25,37 @@ class PrerequisiteTest(unittest.TestCase):
         checks = check_prerequisites.evaluate(self.runner)
         self.assertTrue(all(check.ok for check in checks))
         self.assertEqual(5, len(checks))
+        self.assertNotIn('c++', {check.name for check in checks})
+        self.assertNotIn('cmake', {check.name for check in checks})
+        self.assertNotIn('conan', {check.name for check in checks})
 
-    def test_missing_ninja_has_os_guidance_without_package_execution(self):
-        del self.outputs[('ninja', '--version')]
+    def test_missing_cargo_clippy_has_rustup_guidance(self):
+        del self.outputs[('cargo', 'clippy', '--version')]
         checks = check_prerequisites.evaluate(self.runner)
-        ninja = next(check for check in checks if check.name == 'ninja')
-        self.assertFalse(ninja.ok)
+        clippy = next(check for check in checks if check.name == 'clippy')
+        self.assertFalse(clippy.ok)
         rendered = check_prerequisites.render(checks, os_name='macos')
-        self.assertIn('brew install ninja', rendered)
+        self.assertIn('rustup component add clippy', rendered)
         self.assertNotIn('sudo', rendered)
-        self.assertTrue(all(command[1] == '--version' for command in self.calls))
 
-    def test_old_cmake_is_rejected(self):
-        self.outputs[('cmake', '--version')] = 'cmake version 3.24.0\n'
+    def test_old_rust_is_rejected(self):
+        self.outputs[('rustc', '--version')] = 'rustc 1.99.0\n'
         checks = check_prerequisites.evaluate(self.runner)
-        cmake = next(check for check in checks if check.name == 'cmake')
-        self.assertFalse(cmake.ok)
-        self.assertIn('3.25', cmake.message)
+        rust = next(check for check in checks if check.name == 'rustc')
+        self.assertFalse(rust.ok)
+        self.assertIn('1.100.0', rust.message)
 
-    def test_old_gcc_is_rejected(self):
-        self.outputs[('c++', '--version')] = 'g++ (GCC) 13.3.0\n'
+    def test_old_python_is_rejected(self):
+        self.outputs[('python3', '--version')] = 'Python 3.9.0\n'
         checks = check_prerequisites.evaluate(self.runner)
-        compiler = next(check for check in checks if check.name == 'c++')
-        self.assertFalse(compiler.ok)
-        self.assertIn('14', compiler.message)
+        python = next(check for check in checks if check.name == 'python3')
+        self.assertFalse(python.ok)
 
-    def test_cxx_environment_selects_compiler(self):
-        self.outputs[('clang++-18', '--version')] = 'Ubuntu clang version 18.1.8\n'
-        with patch.dict('os.environ', {'CXX': 'clang++-18'}):
-            checks = check_prerequisites.evaluate(self.runner)
-        compiler = next(check for check in checks if check.name == 'c++')
-        self.assertTrue(compiler.ok)
-        self.assertIn(('clang++-18', '--version'), self.calls)
-
-    def test_missing_conan_is_actionable(self):
-        del self.outputs[('conan', '--version')]
+    def test_missing_cargo_is_actionable(self):
+        del self.outputs[('cargo', '--version')]
         rendered = check_prerequisites.render(check_prerequisites.evaluate(self.runner), os_name='arch')
-        self.assertIn('Conan', rendered)
-        self.assertIn('pacman -S conan', rendered)
+        self.assertIn('Cargo', rendered)
+        self.assertIn('rustup', rendered)
 
 
 if __name__ == '__main__':
