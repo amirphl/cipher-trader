@@ -4,7 +4,7 @@ import unittest
 
 
 FORBIDDEN = bytes((106, 101, 115, 115, 101))
-EXCLUDED = {'.git', '.superpowers', 'build', '.cache'}
+EXCLUDED = {'.git', '.superpowers', 'build', '.cache', 'target'}
 
 
 def find_source_identity_violations(root: Path):
