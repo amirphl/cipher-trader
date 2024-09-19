@@ -36,9 +36,9 @@ def round_fraction(value, mode):
         rounded = quotient + (twice > value.denominator or
                               (twice == value.denominator and quotient % 2 == 1))
     elif mode == 'floor':
-        rounded = quotient
+        rounded = quotient + (remainder != 0 and sign < 0)
     elif mode == 'ceiling':
-        rounded = quotient + (remainder != 0)
+        rounded = quotient + (remainder != 0 and sign > 0)
     else:
         raise ValueError(mode)
     return sign * rounded
@@ -51,6 +51,8 @@ def evaluate(case):
     if operation == 'parse':
         try:
             coefficient, scale = parse_decimal(case['a'])
+            if not -(2 ** 63) <= coefficient < 2 ** 63:
+                return {'error': 'overflow'}
             if scale > 18:
                 return {'error': 'scale'}
             return {'text': case['a']}
