@@ -19,6 +19,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install pinned Rust toolchain
         run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy && rustup default 1.100.0
+      - name: Check frozen oracle inputs and results
+        run: python3 tools/cipher_oracle.py check --output tests/fixtures/legacy/test_on_close_position/v1
       - name: Fetch locked dependencies
         run: cargo fetch --locked
       - name: Build
@@ -30,7 +32,10 @@ jobs:
       - name: Tooling tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Doctor machine contract
-        run: mkdir -p build && ./target/debug/cipher doctor --output json > build/doctor.json
+        run: |
+          mkdir -p build
+          cargo install --path apps/cipher --locked --root build/install
+          ./build/install/bin/cipher doctor --output json > build/doctor.json
       - name: Bootstrap diagnostics
         run: ./tools/bootstrap.sh --check-only
       - name: Dependency graph
@@ -94,7 +99,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: rustup toolchain install 1.100.0 --profile minimal && rustup default 1.100.0
-      - run: cargo bench -p cipher-benchmarks --bench foundation --locked -- --test
+      - run: cargo bench -p cipher-benchmarks --bench foundation --locked -- --warm-up-time 0.1 --measurement-time 0.2 --sample-size 10
+      - run: cargo bench -p cipher-benchmarks --bench ledger_replay --locked -- --warm-up-time 0.1 --measurement-time 0.2 --sample-size 10
       - name: Upload benchmark smoke
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
