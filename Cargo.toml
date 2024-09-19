@@ -9,6 +9,9 @@ members = [
     "libs/security",
     "libs/event",
     "libs/observability",
+    "libs/instruments",
+    "libs/reference_data",
+    "libs/accounting",
     "benchmarks",
 ]
 exclude = ["fuzz", "tests/consumer"]
