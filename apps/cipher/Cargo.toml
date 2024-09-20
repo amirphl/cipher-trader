@@ -10,6 +10,7 @@ cipher-core.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+toml = { version = "1.1", default-features = false, features = ["parse", "serde", "std"] }
 
 [lints]
 workspace = true
