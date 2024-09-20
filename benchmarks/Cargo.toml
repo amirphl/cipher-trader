@@ -7,6 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+cipher-accounting = { path = "../libs/accounting" }
 cipher-core.workspace = true
 cipher-numeric.workspace = true
 cipher-rng.workspace = true
@@ -17,6 +18,10 @@ criterion.workspace = true
 
 [[bench]]
 name = "foundation"
+harness = false
+
+[[bench]]
+name = "ledger_replay"
 harness = false
 
 [lints]
