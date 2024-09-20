@@ -1,3 +1,4 @@
+mod config;
 mod doctor;
 
 use cipher_core::build_info;
@@ -19,10 +20,22 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    #[command(subcommand, about = "Inspect startup configuration")]
+    Config(ConfigCommand),
     #[command(about = "Show product and build version")]
     Version,
     #[command(about = "Validate the Rust runtime")]
     Doctor {
+        #[arg(long, value_enum, default_value_t = CliOutput::Human)]
+        output: CliOutput,
+    },
+}
+
+#[derive(Subcommand)]
+enum ConfigCommand {
+    Validate {
+        #[arg(long)]
+        file: std::path::PathBuf,
         #[arg(long, value_enum, default_value_t = CliOutput::Human)]
         output: CliOutput,
     },
@@ -37,6 +50,26 @@ enum CliOutput {
 
 fn main() -> ExitCode {
     match Cli::parse().command {
+        Command::Config(ConfigCommand::Validate { file, output }) => {
+            match config::validate(&file) {
+                Ok(digest) => {
+                    match output {
+                        CliOutput::Human => println!("valid configuration ({digest})"),
+                        CliOutput::Json => println!(
+                            "{}",
+                            serde_json::json!({
+                                "schema": "cipher-config-validation/1", "status": "ok", "digest": digest
+                            })
+                        ),
+                    }
+                    ExitCode::SUCCESS
+                }
+                Err(message) => {
+                    eprintln!("{message}");
+                    ExitCode::from(2)
+                }
+            }
+        }
         Command::Version => {
             let build = build_info();
             println!("{} {}", build.product, build.version);
