@@ -74,3 +74,40 @@ fn human_doctor_succeeds_and_invalid_invocations_fail() {
         assert!(!cipher().args(arguments).status().unwrap().success());
     }
 }
+
+#[test]
+fn config_validation_accepts_typed_toml_and_rejects_unknown_settings() {
+    let file = std::env::temp_dir().join(format!("cipher-config-{}.toml", std::process::id()));
+    let validate = || {
+        cipher()
+            .args(["config", "validate", "--file"])
+            .arg(&file)
+            .args(["--output", "json"])
+            .output()
+            .unwrap()
+    };
+    std::fs::write(&file, "schema_version = 1\nlog_level = 'info'\n").unwrap();
+    let output = validate();
+    assert!(output.status.success());
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["status"], "ok");
+    let digest = report["digest"].as_str().unwrap();
+    assert_eq!(digest.len(), 64);
+    std::fs::write(&file, "log_level='info'\nschema_version=1").unwrap();
+    assert_eq!(
+        serde_json::from_slice::<Value>(&validate().stdout).unwrap()["digest"],
+        digest
+    );
+    for bad in [
+        "log_level = 'secret-invalid-value'",
+        "password = 'secret-invalid-value'",
+        "schema_version = 2",
+        "schema_version = 1\nschema_version = 1",
+    ] {
+        std::fs::write(&file, bad).unwrap();
+        let failure = validate();
+        assert!(!failure.status.success());
+        assert!(!String::from_utf8_lossy(&failure.stderr).contains("secret-invalid-value"));
+    }
+    std::fs::remove_file(file).unwrap();
+}
