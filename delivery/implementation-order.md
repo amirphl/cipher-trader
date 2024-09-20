@@ -446,8 +446,18 @@ For each unit record owner, branch/changeset, schema/ADR versions, completed pac
 
 ## Current execution status
 
-- **IP-00 — Blocked:** probe and pure normalization tooling are implemented; real fixture generation/verification awaits a compatible pre-provisioned external reference environment.
+- **IP-00 — Gate evidence ready:** the pinned real oracle generated the reviewed tiny fixture and two consecutive verifications returned identical hashes without changing fixture bytes; owner review remains open.
 - **IP-01 — In progress:** the Rust workspace, CLI, bootstrap, locked dependencies, CI definition, and external Cargo consumer are implemented; new remote CI evidence and owner review remain open.
 - **IP-02 — In progress:** exact-value, time, RNG, scalar-SIMD, security, event, foundational-schema, and compatibility code is ported to Rust with local tests and vectors; new remote sanitizer/fuzz/matrix evidence and owner review remain open.
 
-Detailed local evidence and blocker identities live in `delivery/evidence/ip-00-ip-01.md` and `delivery/evidence/ip-02.md`. No unit is marked `Promoted` by source presence or local tests alone.
+- **IP-03 — Gate evidence ready:** the catalog, instrument contracts, ledger and FX conversion packages pass the historical spot, perpetual and inverse-future exit scenarios. The local verification record is in [IP-03 evidence](evidence/ip-03.md). Remote CI and owner review remain open.
+
+Detailed local evidence and blocker identities live in `delivery/evidence/ip-00.md`, `delivery/evidence/ip-00-ip-01.md` and `delivery/evidence/ip-02.md`. No unit is marked `Promoted` by source presence or local tests alone.
+
+### Local continuation, 2026-12-26
+
+- **IP-00.** `python3 tools/cipher_oracle.py check --output tests/fixtures/legacy/test_on_close_position/v1` checks the frozen manifest metadata, exact file set, configuration bytes and artifact hashes offline. The separate `verify` command also checks the pinned runtime and declared dependency versions and reruns the reference. The real replay reproduced the reviewed result.
+- **IP-01.** The installed release CLI passed `doctor --output json`. The startup TOML validator and its input contract are documented in `apps/cipher.md`. The native CI job now checks the oracle fixture and installed CLI, and the benchmark job runs timed samples to produce its upload. On the local macOS host all five benchmark functions ran, the external Cargo consumer passed, and the locked graph produced the four dependency evidence files.
+- **IP-02.** The Rust event registry validates field identities and checks adjacent schema versions on insertion, including versions inserted out of order. Tests cover ambiguous identities, newly mandatory fields, and failed admission without consuming capacity.
+
+The locked workspace suite passed 43 tests, Python tooling passed 35, and workspace formatting and Clippy passed. Remote Rust CI and owner review remain open.
