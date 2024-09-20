@@ -34,6 +34,9 @@ pub enum ErrorDomain {
     Security,
     Event,
     Config,
+    ReferenceData,
+    Instrument,
+    Accounting,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
