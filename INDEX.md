@@ -7,6 +7,8 @@ Quick reference for every Markdown document in this repository, grouped by direc
 ## Root
 
 - [README.md](README.md) — Entry point for the Rust edition 2024 rewrite planning set; defines the document authorities (`plan.md`, `extra.md`, `third-party.md`) and the role of the pinned Jesse reference checkout.
+- [COMPATIBILITY.md](COMPATIBILITY.md) — Executable compatibility classifications and limits established by the frozen IP-00 oracle fixture.
+- [BEHAVIOR.md](BEHAVIOR.md) — Observed order, accounting, metric, normalization, and reproduction behavior for the accepted fixture.
 - [plan.md](plan.md) — Base architectural authority: the "Jesse Next" objective to preserve Jesse's behavior/UX as a multi-asset Rust edition 2024 quantitative research and execution platform.
 - [extra.md](extra.md) — Quantitative-platform requirements addendum; refines `plan.md` with professional quant/trader features (P0/P1/P2 priorities).
 - [third-party.md](third-party.md) — Dependency authority: maps Python dependencies to Rust crates, internal implementations, isolated compatibility services, or removal.
@@ -79,6 +81,7 @@ Quick reference for every Markdown document in this repository, grouped by direc
 - [delivery/licensing-and-sbom.md](delivery/licensing-and-sbom.md) — License preservation (MIT), NOTICE/THIRD_PARTY_LICENSES, SBOM obligations.
 - [delivery/supply-chain-security.md](delivery/supply-chain-security.md) — Pinned dependency graphs, vulnerability/provenance scanning, signed artifacts and plugins.
 - [delivery/governance.md](delivery/governance.md) — Repository/ADR governance: required ADRs, architecture checks, change rules.
+- [delivery/evidence/ip-00.md](delivery/evidence/ip-00.md) — Current IP-00 real-oracle generation, repeated-verification evidence, and owner-review gate.
 - [delivery/evidence/ip-00-ip-01.md](delivery/evidence/ip-00-ip-01.md) — Historical C++ evidence for IP-00/IP-01.
 - [delivery/evidence/ip-02.md](delivery/evidence/ip-02.md) — Historical C++ evidence for the exact foundation libraries.
 - [delivery/evidence/rust-migration.md](delivery/evidence/rust-migration.md) — Current Rust migration implementation, local verification, oracle corrections, and open external gates.
