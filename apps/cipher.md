@@ -30,3 +30,14 @@ Depend on `libs/api`, `libs/core`, `libs/auth`, and CLI-specific formatting; com
 ## Migration and verification
 
 Map current Click commands and startup behavior, preserve scripts that users rely on through aliases and deprecation messages, and document intentional safety changes. Golden CLI tests cover parsing, output schemas, exit codes, redaction, unreachable services, invalid configs, and shutdown. Completion requires equal workflows for Linux/macOS and no hidden OS mutation.
+
+### Startup configuration validation
+
+Run `cipher config validate --file startup.toml --output json` to validate a UTF-8 TOML file of up to 65,536 bytes. The IP-01 startup schema accepts these keys.
+
+```toml
+schema_version = 1
+log_level = "info"
+```
+
+The version is required. The optional log level defaults to `info` and also accepts `debug`, `warning`, `error` and `critical`. Unknown keys, duplicate keys and unsupported values fail with exit code 2. A successful JSON report contains the canonical configuration digest. An explicit default has file provenance and therefore a different digest from an omitted default.
