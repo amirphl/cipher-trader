@@ -116,3 +116,43 @@ fn registry_rejects_duplicates_capacity_and_required_field_changes() {
         ErrorCode::CapacityExceeded
     );
 }
+
+#[test]
+fn evolution_preserves_field_identities_and_only_adds_optional_fields() {
+    let base = descriptor(1, true, false);
+    for change in 0..4 {
+        let mut candidate = descriptor(2, true, true);
+        match change {
+            0 => candidate.fields[2].required = true,
+            1 => candidate.fields[0].name = "replacement".into(),
+            2 => candidate.fields[2].number = 1,
+            _ => candidate.fields[2].name = "quantity".into(),
+        }
+        assert!(SchemaRegistry::<2>::check_compatibility(&base, &candidate).is_err());
+    }
+}
+
+#[test]
+fn rejected_descriptor_does_not_consume_registry_capacity() {
+    let mut registry = SchemaRegistry::<1>::new();
+    let mut bad = descriptor(1, true, false);
+    bad.fields[0].number = 0;
+    assert!(registry.register_schema(bad).is_err());
+    registry
+        .register_schema(descriptor(1, true, false))
+        .unwrap();
+}
+
+#[test]
+fn registration_checks_neighboring_versions_in_either_order() {
+    let v1 = descriptor(1, true, false);
+    let mut v2 = descriptor(2, true, true);
+    v2.fields[2].required = true;
+    for (first, second) in [(v1.clone(), v2.clone()), (v2, v1)] {
+        let mut registry = SchemaRegistry::<2>::new();
+        registry.register_schema(first).unwrap();
+        let version = second.version;
+        assert!(registry.register_schema(second).is_err());
+        assert!(registry.lookup("cipher.order", version).is_none());
+    }
+}
