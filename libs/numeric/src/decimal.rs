@@ -168,6 +168,26 @@ impl Decimal {
         })
     }
 
+    /// Multiply in a wide intermediate and round once at the settlement scale.
+    pub fn multiply_to(self, other: Self, scale: u8, mode: RoundingMode) -> Result<Self> {
+        if self.scale > MAX_SCALE || other.scale > MAX_SCALE || scale > MAX_SCALE {
+            return Err(decimal_error(
+                ErrorCode::InvalidScale,
+                "unsupported multiplication scale",
+            ));
+        }
+        let product = i128::from(self.coefficient) * i128::from(other.coefficient);
+        let source = self.scale + other.scale;
+        let rounded = if source >= scale {
+            round_quotient(product, power_of_ten(source - scale), mode)?
+        } else {
+            product
+                .checked_mul(power_of_ten(scale - source))
+                .ok_or_else(|| decimal_error(ErrorCode::Overflow, "scaled product overflow"))?
+        };
+        Self::create(narrow(rounded)?, scale)
+    }
+
     pub fn checked_divide(
         self,
         divisor: Self,
