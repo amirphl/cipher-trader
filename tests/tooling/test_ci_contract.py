@@ -14,7 +14,9 @@ class CiContractTest(unittest.TestCase):
             'cargo build --workspace --locked',
             'cargo test --workspace --locked',
             "python3 -m unittest discover -s tests -p 'test_*.py' -v",
-            './target/debug/cipher doctor --output json',
+            'cargo install --path apps/cipher --locked --root build/install',
+            './build/install/bin/cipher doctor --output json',
+            'cipher_oracle.py check --output tests/fixtures/legacy/test_on_close_position/v1',
             'cargo run --manifest-path tests/consumer/Cargo.toml --locked',
         ):
             self.assertIn(command, workflow)
