@@ -10,6 +10,12 @@
     "configuration": "config.json",
     "expected": "expected.json"
   },
+  "generation": {
+    "command": "tools/cipher_oracle.py generate --reference-root <pinned-clean-checkout> --output tests/fixtures/legacy/test_on_close_position/v1",
+    "candle_policy": "generate once and freeze all columns; verification reuses persisted candles",
+    "random_seed": null,
+    "verification_command": "tools/cipher_oracle.py verify --reference-root <pinned-clean-checkout> --output tests/fixtures/legacy/test_on_close_position/v1"
+  },
   "license": "MIT",
   "timestamp": {
     "unit": "milliseconds",
