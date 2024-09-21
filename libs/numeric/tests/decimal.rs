@@ -137,3 +137,24 @@ fn divides_with_wide_intermediates_and_compares_exactly() {
         0
     );
 }
+
+#[test]
+fn rounded_product_keeps_wide_intermediate_until_final_scale() {
+    let a = decimal("9.000000000000000000");
+    assert_eq!(
+        a.multiply_to(a, 2, RoundingMode::HalfEven).unwrap(),
+        decimal("81.00")
+    );
+    assert_eq!(
+        decimal("-0.025")
+            .multiply_to(decimal("1.0"), 2, RoundingMode::HalfEven)
+            .unwrap(),
+        decimal("-0.02")
+    );
+    assert_eq!(
+        a.multiply_to(a, 18, RoundingMode::Floor)
+            .unwrap_err()
+            .code(),
+        cipher_core::ErrorCode::Overflow
+    );
+}
