@@ -71,6 +71,18 @@ impl<Tag> PartialEq for StrongId<Tag> {
 
 impl<Tag> Eq for StrongId<Tag> {}
 
+impl<Tag> Ord for StrongId<Tag> {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.bytes.cmp(&other.bytes)
+    }
+}
+
+impl<Tag> PartialOrd for StrongId<Tag> {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
 impl<Tag> std::hash::Hash for StrongId<Tag> {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
         self.bytes.hash(state);
@@ -127,6 +139,8 @@ id_types! {
     StrategyTag => StrategyId,
     PluginTag => PluginId,
     VenueTag => VenueId,
+    AssetTag => AssetId,
+    ReservationTag => ReservationId,
     AccountTag => AccountId,
     InstrumentTag => InstrumentId,
     OrderTag => OrderId,
