@@ -1,0 +1,22 @@
+[package]
+name = "cipher-accounting"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+cipher-core.workspace = true
+cipher-reference-data = { path = "../reference_data" }
+cipher-numeric.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+cipher-instruments = { path = "../instruments" }
+
+[[test]]
+name = "ip03_vertical"
+path = "../../tests/integration/ip03_vertical.rs"
+
+[lints]
+workspace = true
