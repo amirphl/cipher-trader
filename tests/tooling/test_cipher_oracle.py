@@ -1,8 +1,11 @@
 import json
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from tools import cipher_oracle
 
@@ -50,6 +53,66 @@ class OracleProbeTest(unittest.TestCase):
         self.assertNotIn('pip install', message)
         self.assertNotIn('conda install', message)
 
+    def test_reference_execution_matches_the_legacy_test_harness(self):
+        package = self.root / 'reference_engine'
+        package.mkdir()
+        (package / '__init__.py').write_text("__version__ = '1.0.0'\n")
+        (package / 'enums.py').write_text("class exchanges:\n    SANDBOX = 'Sandbox'\n")
+        (package / 'factories.py').write_text('')
+        (package / 'helpers.py').write_text(
+            "def key(exchange, symbol):\n"
+            "    return f'{exchange}-{symbol}'\n"
+            "def is_unit_testing():\n"
+            "    return False\n"
+        )
+        (package / 'testing_utils.py').write_text('def set_up(**kwargs):\n    pass\n')
+        (package / 'modes').mkdir()
+        (package / 'modes' / '__init__.py').write_text('')
+        (package / 'modes' / 'backtest_mode.py').write_text(
+            'import reference_engine.helpers as helpers\n'
+            'def run(*args):\n'
+            "    assert helpers.is_unit_testing(), 'unit-test mode was not enabled'\n"
+        )
+        (package / 'store.py').write_text(
+            'class ClosedTrades:\n'
+            '    trades = []\n'
+            'class Orders:\n'
+            '    def get_orders(self, exchange, symbol):\n'
+            '        return []\n'
+            'class Positions:\n'
+            '    def get_position(self, exchange, symbol):\n'
+            '        return None\n'
+            'class Exchange:\n'
+            '    wallet_balance = 10000\n'
+            'class Exchanges:\n'
+            '    def get_exchange(self, exchange):\n'
+            '        return Exchange()\n'
+            'class Store:\n'
+            '    closed_trades = ClosedTrades()\n'
+            '    orders = Orders()\n'
+            '    positions = Positions()\n'
+            '    exchanges = Exchanges()\n'
+            'store = Store()\n'
+        )
+
+        class Candles:
+            def tolist(self):
+                return []
+
+        try:
+            with mock.patch.object(cipher_oracle, 'REFERENCE_COMMIT', self.commit):
+                result = cipher_oracle._run_reference(self.root, 'reference_engine', Candles())
+        except (cipher_oracle.OracleError, AssertionError) as error:
+            self.fail(str(error))
+        self.assertFalse(sys.modules['reference_engine.helpers'].is_unit_testing())
+        self.assertEqual({
+            'schema': 'cipher-reference-result/1',
+            'closed_trades': [],
+            'orders': [],
+            'final_wallet_balance': '10000',
+            'flat': True,
+        }, result)
+
     def test_canonical_json_is_sorted_and_newline_terminated(self):
         self.assertEqual(b'{\n  "a": 1,\n  "z": 2\n}\n', cipher_oracle.canonical_json_bytes({'z': 2, 'a': 1}))
     def test_generation_refuses_to_overwrite_reviewed_expected_output(self):
@@ -60,10 +123,6 @@ class OracleProbeTest(unittest.TestCase):
             with self.assertRaisesRegex(cipher_oracle.OracleError, 'existing generated fixture'):
                 cipher_oracle.generate_fixture(output / 'absent-reference', output, 'reference')
             self.assertEqual(reviewed, (output / 'expected.json').read_bytes())
-
-
-if __name__ == '__main__':
-    unittest.main()
 
 
 class FixtureNormalizationTest(unittest.TestCase):
@@ -99,3 +158,26 @@ class FixtureNormalizationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(cipher_oracle.OracleError, 'missing fixture'):
                 cipher_oracle.verify_fixture(Path(directory), Path(directory), 'reference')
+
+
+class FrozenFixtureTest(unittest.TestCase):
+    def test_incomplete_or_changed_manifest_fails_before_replay(self):
+        source = Path(__file__).resolve().parents[2] / 'tests/fixtures/legacy/test_on_close_position/v1'
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            shutil.copytree(source, output, dirs_exist_ok=True)
+            path = output / 'manifest.json'
+            original = json.loads(path.read_text())
+            for key, value in [('timestamp', {'unit': 'seconds'}), ('hashes', {}), ('hashes', {**original['hashes'], 'extra': '0'}),
+                               ('hashes', {**original['hashes'], 'config.json': '0' * 64}),
+                               ('reference', {**original['reference'], 'commit': '0' * 40})]:
+                with self.subTest(key=key, value=value):
+                    path.write_text(json.dumps({**original, key: value}))
+                    with mock.patch.object(cipher_oracle, '_run_reference') as replay:
+                        with self.assertRaises(cipher_oracle.OracleError):
+                            cipher_oracle.verify_fixture(output, output, 'reference')
+                        replay.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()
