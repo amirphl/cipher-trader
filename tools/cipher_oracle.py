@@ -15,6 +15,8 @@ from typing import Any
 from decimal import Decimal, InvalidOperation
 
 REFERENCE_COMMIT = '44a0ed432fd74133edaf273f3b56100042f564b3'
+FIXTURE_FILES = {'input': 'candles.json', 'configuration': 'config.json', 'expected': 'expected.json'}
+TEMPLATE = Path(__file__).resolve().parents[1] / 'tests/fixtures/legacy/test_on_close_position/v1/manifest.template.json'
 MODULE_ENVIRONMENT = 'CIPHER_REFERENCE_PYTHON_MODULE'
 
 
@@ -180,41 +182,45 @@ def _run_reference(root: Path, module_name: str, candles: Any) -> dict[str, Any]
     probe_report(root, expected_commit=REFERENCE_COMMIT, module_name=module_name)
     sys.path.insert(0, str(root.resolve()))
     try:
-        factories = importlib.import_module(f'{module_name}.factories')
         helpers = importlib.import_module(f'{module_name}.helpers')
         enums = importlib.import_module(f'{module_name}.enums')
         testing = importlib.import_module(f'{module_name}.testing_utils')
         backtest = importlib.import_module(f'{module_name}.modes.backtest_mode')
         store_module = importlib.import_module(f'{module_name}.store')
 
-        testing.set_up(is_futures_trading=True, leverage=1, leverage_mode='cross', fee=0)
-        exchange = enums.SANDBOX
-        symbol = 'BTC-USDT'
-        routes = [{'symbol': symbol, 'timeframe': '1m', 'strategy': 'TestOnClosePosition'}]
-        engine_candles = candles if hasattr(candles, 'tolist') else importlib.import_module('numpy').asarray(candles, dtype=float)
-        backtest.run(
-            '000', False, {}, exchange, routes, [], '2019-04-01', '2019-04-02',
-            {helpers.key(exchange, symbol): {'exchange': exchange, 'symbol': symbol, 'candles': engine_candles}},
-        )
-        store = store_module.store
-        trades = []
-        for trade in store.closed_trades.trades:
-            data = _normalize_record(trade.to_dict_with_orders, TRADE_FIELDS)
-            data['orders'] = [_normalize_record(order.to_dict, ORDER_FIELDS) for order in trade.orders]
-            trades.append(data)
-        orders = [
-            _normalize_record(order.to_dict, ORDER_FIELDS)
-            for order in store.orders.get_orders(exchange, symbol)
-        ]
-        position = store.positions.get_position(exchange, symbol)
-        balance = store.exchanges.get_exchange(exchange).wallet_balance
-        return {
-            'schema': 'cipher-reference-result/1',
-            'closed_trades': trades,
-            'orders': orders,
-            'final_wallet_balance': _decimal_string(balance),
-            'flat': position is None or not position.is_open,
-        }
+        original_unit_testing = helpers.is_unit_testing
+        helpers.is_unit_testing = lambda: True
+        try:
+            testing.set_up(is_futures_trading=True, leverage=1, leverage_mode='cross', fee=0)
+            exchange = enums.exchanges.SANDBOX
+            symbol = 'BTC-USDT'
+            routes = [{'symbol': symbol, 'timeframe': '1m', 'strategy': 'TestOnClosePosition'}]
+            engine_candles = candles if hasattr(candles, 'tolist') else importlib.import_module('numpy').asarray(candles, dtype=float)
+            backtest.run(
+                '000', False, {}, exchange, routes, [], '2019-04-01', '2019-04-02',
+                {helpers.key(exchange, symbol): {'exchange': exchange, 'symbol': symbol, 'candles': engine_candles}},
+            )
+            store = store_module.store
+            trades = []
+            for trade in store.closed_trades.trades:
+                data = _normalize_record(trade.to_dict_with_orders, TRADE_FIELDS)
+                data['orders'] = [_normalize_record(order.to_dict, ORDER_FIELDS) for order in trade.orders]
+                trades.append(data)
+            orders = [
+                _normalize_record(order.to_dict, ORDER_FIELDS)
+                for order in store.orders.get_orders(exchange, symbol)
+            ]
+            position = store.positions.get_position(exchange, symbol)
+            balance = store.exchanges.get_exchange(exchange).wallet_balance
+            return {
+                'schema': 'cipher-reference-result/1',
+                'closed_trades': trades,
+                'orders': orders,
+                'final_wallet_balance': _decimal_string(balance),
+                'flat': position is None or not position.is_open,
+            }
+        finally:
+            helpers.is_unit_testing = original_unit_testing
     except (ImportError, AttributeError, TypeError, ValueError) as error:
         raise OracleError(f'reference execution failed: {error}') from error
     finally:
@@ -231,7 +237,7 @@ def _configuration() -> dict[str, Any]:
 
 
 def _write_manifest(output: Path, root: Path, module_name: str) -> None:
-    manifest = json.loads((output / 'manifest.template.json').read_text(encoding='utf-8'))
+    manifest = json.loads(TEMPLATE.read_bytes())
     manifest['reference'] = {
         'commit': REFERENCE_COMMIT,
         'module_environment': MODULE_ENVIRONMENT,
@@ -239,7 +245,7 @@ def _write_manifest(output: Path, root: Path, module_name: str) -> None:
     }
     manifest['hashes'] = {
         name: sha256_file(output / name)
-        for name in ('candles.json', 'config.json', 'expected.json')
+        for name in FIXTURE_FILES.values()
     }
     write_canonical_json(output / 'manifest.json', manifest)
 
@@ -252,9 +258,8 @@ def generate_fixture(root: Path, output: Path, module_name: str | None = None) -
         raise OracleError('existing generated fixture; use a new output directory')
     probe_report(root, expected_commit=REFERENCE_COMMIT, module_name=module_name)
     output.mkdir(parents=True, exist_ok=True)
-    template = Path(__file__).resolve().parents[1] / 'tests/fixtures/legacy/test_on_close_position/v1/manifest.template.json'
     if not (output / 'manifest.template.json').exists():
-        (output / 'manifest.template.json').write_bytes(template.read_bytes())
+        (output / 'manifest.template.json').write_bytes(TEMPLATE.read_bytes())
     candle_path = output / 'candles.json'
     if candle_path.exists():
         candles = _load_candles(candle_path)
@@ -283,26 +288,49 @@ def _load_candles_from_rows(rows: list[dict[str, Any]]) -> list[list[Any]]:
     ]
 
 
+def check_fixture(output: Path) -> dict[str, Any]:
+    names = FIXTURE_FILES.values()
+    for name in (*names, 'manifest.json'):
+        path = output / name
+        if path.is_symlink() or not path.is_file():
+            raise OracleError(f'missing fixture artifact or unexpected symlink: {name}')
+    manifest = json.loads((output / 'manifest.json').read_bytes())
+    if not isinstance(manifest, dict) or manifest.get('schema') != 'cipher-legacy-fixture/1':
+        raise OracleError('unsupported fixture manifest')
+    reference = manifest.get('reference')
+    template = json.loads(TEMPLATE.read_bytes())
+    metadata = {k: v for k, v in manifest.items() if k not in ('hashes', 'reference')}
+    expected_metadata = {k: v for k, v in template.items() if k != 'reference'}
+    if canonical_json_bytes(metadata) != canonical_json_bytes(expected_metadata):
+        raise OracleError('fixture metadata differs from the frozen template')
+    if not isinstance(reference, dict) or reference.get('module_environment') != MODULE_ENVIRONMENT or reference.get('commit') != REFERENCE_COMMIT:
+        raise OracleError('fixture reference revision mismatch')
+    probe = reference.get('probe')
+    if not isinstance(probe, dict) or probe.get('reference_commit') != REFERENCE_COMMIT:
+        raise OracleError('fixture probe revision mismatch')
+    hashes = {name: sha256_file(output / name) for name in names}
+    if manifest.get('hashes') != hashes:
+        raise OracleError('fixture hash mismatch or incomplete hash set')
+    if (output / 'config.json').read_bytes() != canonical_json_bytes(_configuration()):
+        raise OracleError('fixture configuration differs from replay settings')
+    return manifest
+
+
 def verify_fixture(root: Path, output: Path, module_name: str | None = None) -> dict[str, Any]:
     module_name = module_name or os.environ.get(MODULE_ENVIRONMENT)
     if not module_name:
         raise OracleError(f'set {MODULE_ENVIRONMENT} to the external reference Python module')
-    required = [output / name for name in ('candles.json', 'config.json', 'expected.json', 'manifest.json')]
-    if any(not path.exists() for path in required):
-        raise OracleError('missing fixture artifacts')
+    manifest = check_fixture(output)
+    actual_probe = probe_report(root, expected_commit=REFERENCE_COMMIT, module_name=module_name)
+    for key in ('python_version', 'dependency_versions'):
+        if actual_probe[key] != manifest['reference']['probe'].get(key):
+            raise OracleError(f'fixture environment mismatch: {key}')
     expected_bytes = (output / 'expected.json').read_bytes()
     result = _run_reference(root, module_name, _load_candles(output / 'candles.json'))
     actual_bytes = canonical_json_bytes(result)
     if actual_bytes != expected_bytes:
         raise OracleError('reference result mismatch; expected output was not modified')
-    manifest = json.loads((output / 'manifest.json').read_text(encoding='utf-8'))
-    for name, expected_hash in manifest['hashes'].items():
-        if sha256_file(output / name) != expected_hash:
-            raise OracleError(f'fixture hash mismatch: {name}')
-    return {
-        'status': 'verified',
-        'hashes': {name: sha256_file(output / name) for name in ('candles.json', 'config.json', 'expected.json')},
-    }
+    return {'status': 'verified', 'hashes': manifest['hashes']}
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -310,6 +338,8 @@ def _parser() -> argparse.ArgumentParser:
     subcommands = parser.add_subparsers(dest='command', required=True)
     probe = subcommands.add_parser('probe')
     probe.add_argument('--reference-root', type=Path, required=True)
+    check = subcommands.add_parser('check')
+    check.add_argument('--output', type=Path, required=True)
     for name in ('generate', 'verify'):
         command = subcommands.add_parser(name)
         command.add_argument('--reference-root', type=Path, required=True)
@@ -320,6 +350,10 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        if args.command == 'check':
+            manifest = check_fixture(args.output)
+            sys.stdout.buffer.write(canonical_json_bytes({'status': 'checked', 'hashes': manifest['hashes']}))
+            return 0
         if args.command == 'probe':
             sys.stdout.buffer.write(canonical_json_bytes(probe_report(args.reference_root)))
             return 0
@@ -330,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
             sys.stdout.buffer.write(canonical_json_bytes(verify_fixture(args.reference_root, args.output)))
             return 0
         raise OracleError(f'unsupported command: {args.command}')
-    except OracleError as error:
+    except (OracleError, OSError, UnicodeError, json.JSONDecodeError) as error:
         print(f'error: {error}', file=sys.stderr)
         return 1
 
