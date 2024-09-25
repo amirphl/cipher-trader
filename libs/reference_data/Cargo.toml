@@ -1,0 +1,14 @@
+[package]
+name = "cipher-reference-data"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+cipher-core.workspace = true
+cipher-numeric.workspace = true
+cipher-instruments = { path = "../instruments" }
+
+[lints]
+workspace = true
