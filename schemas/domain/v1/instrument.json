@@ -1,0 +1,36 @@
+{
+  "id": "cipher.instrument",
+  "version": 1,
+  "owner": "instruments",
+  "status": "v1",
+  "fields": [
+    {"number": 1, "name": "id", "type": "InstrumentId", "required": true},
+    {"number": 2, "name": "base", "type": "AssetId", "required": true},
+    {"number": 3, "name": "quote", "type": "AssetId", "required": true},
+    {"number": 4, "name": "tick", "type": "cipher.exact-decimal/v1", "required": true},
+    {"number": 5, "name": "quantity_step", "type": "cipher.exact-decimal/v1", "required": true},
+    {"number": 6, "name": "spec", "type": "instrument_spec", "required": true}
+  ],
+  "types": {
+    "instrument_spec": {
+      "Spot": {},
+      "Perpetual": {"contract": "contract", "funding_interval_ns": "uint64"},
+      "DatedFuture": {"contract": "contract", "last_trade_ns": "int64", "expiry_ns": "int64"},
+      "FxSpot": {"pip": "cipher.exact-decimal/v1", "lot": "cipher.exact-decimal/v1", "settlement_business_days": "uint8", "calendar": "string", "rollover_minute": "uint16"},
+      "Option": {"underlying": "InstrumentId", "strike": "cipher.exact-decimal/v1", "right": ["Call","Put"], "exercise": ["European","American"], "last_trade_ns": "int64", "expiry_ns": "int64", "multiplier": "cipher.exact-decimal/v1", "delivery": ["Cash","Physical"], "settlement": "AssetId"}
+    },
+    "contract": {"form": ["Linear","Inverse"], "multiplier": "cipher.exact-decimal/v1", "settlement": "AssetId"},
+    "asset": {"id": "AssetId", "kind": "asset_kind", "accounting_scale": "uint8"},
+    "asset_kind": {"FiatCurrency": {}, "NativeToken": {"network": "string"}, "Token": {"network": "string", "contract": "string"}, "Commodity": {}}
+  },
+  "invariants": [
+    "Identifiers are non-nil. Base and quote are distinct assets.",
+    "Tick, quantity step, contract multiplier and trade prices are positive exact decimals.",
+    "Spot exchanges signed base quantity against the opposite signed quantity-times-price payment in quote.",
+    "Linear P&L in quote equals signed contracts times base multiplier times the change in price.",
+    "Inverse P&L in base equals signed contracts times quote multiplier times (1/entry - 1/exit).",
+    "Both derivative forms settle exactly at the settlement asset scale. A fractional minor unit or out-of-range coefficient is rejected.",
+    "Perpetual funding interval is positive. Last trade is inclusive and precedes or equals expiry. Dated futures are cash settled.",
+    "FX and option terms can be validated and cataloged. Execution is dormant."
+  ]
+}
