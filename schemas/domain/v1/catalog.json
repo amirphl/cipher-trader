@@ -1,0 +1,37 @@
+{
+  "id": "cipher.catalog",
+  "version": 1,
+  "owner": "reference_data",
+  "status": "v1",
+  "fields": [
+    {"number": 1, "name": "version", "type": "uint64", "required": true},
+    {"number": 2, "name": "records", "type": "record[]", "required": true}
+  ],
+  "types": {
+    "record": {
+      "valid_from_ns": "int64", "valid_until_ns": "int64?", "recorded_at_ns": "int64",
+      "corrects_recorded_at_ns": "int64?", "source": "string", "fact": "fact"
+    },
+    "fact": {
+      "Asset": "cipher.instrument/v1#asset",
+      "Instrument": "cipher.instrument/v1",
+      "Symbol": {"venue": "VenueId", "provider": "string", "symbol": "string", "instrument": "InstrumentId"},
+      "Calendar": {"venue": "VenueId", "timezone": "string", "tzdb_version": "string", "sessions": "session[]"},
+      "Fees": {"instrument": "InstrumentId", "tier": "string", "maker": "cipher.exact-decimal/v1", "taker": "cipher.exact-decimal/v1"},
+      "Margin": {"instrument": "InstrumentId", "initial": "cipher.exact-decimal/v1", "maintenance": "cipher.exact-decimal/v1"},
+      "Collateral": {"venue": "VenueId", "asset": "AssetId", "haircut": "cipher.exact-decimal/v1"},
+      "RateCurve": {"asset": "AssetId", "kind": ["Borrow","RiskFree","Funding","Discount","Forward"], "day_count": ["Actual360","Actual365Fixed","Thirty360"], "interpolation": "string", "quality": ["Observed","Estimated"], "nodes": "rate_node[]"}
+    },
+    "session": {"open_ns": "int64", "close_ns": "int64"},
+    "rate_node": {"tenor_days": "uint32", "rate": "cipher.exact-decimal/v1"}
+  },
+  "invariants": [
+    "Catalog versions are positive. All times are signed UTC Unix nanoseconds. Validity and session intervals include the start and exclude the end.",
+    "Queries require effective time and a separate inclusive recorded-time cutoff. Gaps return a missing-fact error.",
+    "A correction names the latest prior recorded time for the same key and interval start. It may change the end of validity.",
+    "Visible intervals for a key cannot overlap at any recorded-time cutoff. Aliases preserve exact provider, venue and symbol identity.",
+    "Sessions are ordered and disjoint. Curves have unique ascending tenors and expose exact observed nodes.",
+    "An asset ID retains its kind, network and token contract. An instrument ID retains its pair, product family, contract form, settlement and series. Option series include underlying, right, strike, exercise style, delivery and expiry. Tick, lot, multiplier, funding or trading schedules are effective-dated.",
+    "Margin fractions and collateral haircuts are between zero and one inclusive. Maintenance margin cannot exceed initial margin."
+  ]
+}
