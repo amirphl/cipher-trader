@@ -1,0 +1,38 @@
+{
+  "id": "cipher.ledger",
+  "version": 1,
+  "owner": "accounting",
+  "status": "v1",
+  "fields": [
+    {"number": 1, "name": "sequence", "type": "uint64", "required": true},
+    {"number": 2, "name": "transaction", "type": "transaction", "required": true},
+    {"number": 3, "name": "postings", "type": "posting[]", "required": true}
+  ],
+  "types": {
+    "transaction": {
+      "id": "TransactionId", "effective_ns": "int64", "recorded_ns": "int64",
+      "correlation": "CorrelationId?", "instrument": "InstrumentId?", "venue": "VenueId?", "strategy": "StrategyId?", "catalog_version": "uint64?", "model_version": "uint64?", "kind": "transaction_kind"
+    },
+    "posting": {"account": "ledger_account", "asset": "AssetId", "amount": "cipher.exact-decimal/v1"},
+    "ledger_account": {"owner": "AccountId", "kind": ["Available","Held","Collateral","Settled","External","Fees","Funding","Interest","RealizedPnl","Borrowed"]},
+    "transaction_kind": {
+      "Transfer": {"from": "ledger_account", "to": "ledger_account", "asset": "AssetId", "amount": "cipher.exact-decimal/v1", "purpose": "transfer_purpose"},
+      "Spot": {"buyer": "AccountId", "seller": "AccountId", "base": "AssetId", "quantity": "cipher.exact-decimal/v1", "quote": "AssetId", "consideration": "cipher.exact-decimal/v1"},
+      "SpotWithFee": {"buyer": "AccountId", "seller": "AccountId", "base": "AssetId", "quantity": "cipher.exact-decimal/v1", "quote": "AssetId", "consideration": "cipher.exact-decimal/v1", "fee": "spot_fee"},
+      "Reserve": {"reservation": "ReservationId", "owner": "AccountId", "asset": "AssetId", "amount": "cipher.exact-decimal/v1"},
+      "Release": {"reservation": "ReservationId", "owner": "AccountId"},
+      "Capture": {"reservation": "ReservationId", "owner": "AccountId", "to": "ledger_account", "amount": "cipher.exact-decimal/v1"},
+      "Reverse": {"original": "TransactionId"}
+    },
+    "spot_fee": {"payer": "AccountId", "recipient": "ledger_account", "asset": "AssetId", "amount": "cipher.exact-decimal/v1"},
+    "transfer_account_roles": {
+      "Deposit": ["External→Available"], "Withdrawal": ["Available→External"],
+      "Fee": ["Available→Fees"], "Rebate": ["Fees→Available"],
+      "Funding": ["Available↔Funding"], "Interest": ["Available↔Interest"],
+      "RealizedPnl": ["Available↔RealizedPnl"], "VariationMargin": ["Available↔RealizedPnl"],
+      "Collateral": ["Available↔Collateral"], "Settlement": ["Available↔Settled","External↔Available","External↔Settled"]
+    },
+    "transfer_purpose": ["Deposit","Withdrawal","Fee","Rebate","Funding","Interest","Settlement","RealizedPnl","VariationMargin","Collateral"]
+  },
+  "invariants": ["Sequence starts at one and advances by one. Recorded Unix nanoseconds are nondecreasing. Effective Unix nanoseconds may precede earlier entries.", "Catalog and model version numbers, when supplied, are positive.", "The signed postings sum to zero independently for each asset.", "A transaction ID identifies one immutable fact.", "SpotWithFee uses a signed nonzero fee. A positive amount charges the participant and a negative amount pays a rebate from Fees.", "Reversal negates every original posting and may occur once."]
+}
