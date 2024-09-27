@@ -1,0 +1,15 @@
+{
+  "id": "cipher.reservation",
+  "version": 1,
+  "owner": "accounting",
+  "status": "v1",
+  "fields": [
+    {"number": 1, "name": "id", "type": "ReservationId", "required": true},
+    {"number": 2, "name": "owner", "type": "AccountId", "required": true},
+    {"number": 3, "name": "asset", "type": "AssetId", "required": true},
+    {"number": 4, "name": "amount", "type": "cipher.exact-decimal/v1", "required": true},
+    {"number": 5, "name": "remaining", "type": "cipher.exact-decimal/v1", "required": true},
+    {"number": 6, "name": "last_transaction", "type": "TransactionId", "required": true}
+  ],
+  "invariants": ["Reservation IDs are permanent, including after reversal. A partial release is a capture to the owner’s Available account.", "A reservation transfers a positive available balance to held for the same owner and asset.", "A capture debits at most the remaining amount. Release returns the remaining amount to the owner.", "Zero remaining denotes a closed reservation.", "Reverse dependent reservation operations in reverse journal order."]
+}
