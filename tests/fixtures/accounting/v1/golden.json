@@ -1,0 +1,52 @@
+{
+  "schema": "cipher-ledger-scenarios/1",
+  "spot": {
+    "buyer_cash": "100",
+    "seller_base": "2",
+    "quantity": "1.25",
+    "price": "20",
+    "taker_fee": "0.01",
+    "buyer_cash_after": "74.75",
+    "seller_cash_after": "25",
+    "seller_base_after": "0.75",
+    "venue_fees": "0.25",
+    "fill_postings": [
+      [
+        "seller",
+        "base",
+        "-1.25"
+      ],
+      [
+        "buyer",
+        "base",
+        "1.25"
+      ],
+      [
+        "buyer",
+        "quote",
+        "-25"
+      ],
+      [
+        "seller",
+        "quote",
+        "25"
+      ],
+      [
+        "buyer",
+        "quote",
+        "-0.25"
+      ],
+      [
+        "venue_fees",
+        "quote",
+        "0.25"
+      ]
+    ]
+  },
+  "inverse_future": {
+    "contracts": "100",
+    "entry": "100",
+    "expiry_price": "200",
+    "base_settlement": "0.50"
+  }
+}
