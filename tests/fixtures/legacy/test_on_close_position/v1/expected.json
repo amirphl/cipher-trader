@@ -1,0 +1,62 @@
+{
+  "closed_trades": [
+    {
+      "PNL": "2",
+      "PNL_percentage": "20",
+      "closed_at": 1609459920000,
+      "entry_price": "10",
+      "exchange": "Sandbox",
+      "exit_price": "12",
+      "fee": "0",
+      "holding_period": 120.0,
+      "opened_at": 1609459800000,
+      "orders": [
+        {
+          "canceled_at": null,
+          "created_at": 1609459800000,
+          "exchange": "Sandbox",
+          "executed_at": 1609459800000,
+          "filled_qty": "1",
+          "order_exist_in_exchange": true,
+          "price": "10",
+          "qty": "1",
+          "reduce_only": false,
+          "session_mode": null,
+          "side": "buy",
+          "status": "EXECUTED",
+          "submitted_via": null,
+          "symbol": "BTC-USDT",
+          "type": "MARKET",
+          "updated_at": null
+        },
+        {
+          "canceled_at": null,
+          "created_at": 1609459800000,
+          "exchange": "Sandbox",
+          "executed_at": 1609459920000,
+          "filled_qty": "-1",
+          "order_exist_in_exchange": true,
+          "price": "12",
+          "qty": "-1",
+          "reduce_only": true,
+          "session_mode": null,
+          "side": "sell",
+          "status": "EXECUTED",
+          "submitted_via": "take-profit",
+          "symbol": "BTC-USDT",
+          "type": "LIMIT",
+          "updated_at": null
+        }
+      ],
+      "qty": "1",
+      "size": "10",
+      "strategy_name": "TestOnClosePosition",
+      "symbol": "BTC-USDT",
+      "type": "long"
+    }
+  ],
+  "final_wallet_balance": "10002",
+  "flat": true,
+  "orders": [],
+  "schema": "cipher-reference-result/1"
+}
