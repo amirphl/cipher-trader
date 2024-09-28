@@ -1,0 +1,13 @@
+{
+  "exchange": "Sandbox",
+  "fee": "0",
+  "finish_date": "2019-04-02",
+  "leverage": 1,
+  "leverage_mode": "cross",
+  "market": "futures",
+  "start_date": "2019-04-01",
+  "starting_balance": "10000",
+  "strategy": "TestOnClosePosition",
+  "symbol": "BTC-USDT",
+  "timeframe": "1m"
+}
