@@ -26,31 +26,31 @@
       "name": "asan",
       "inherits": "dev",
       "binaryDir": "${sourceDir}/build/asan",
-      "cacheVariables": {"CIPHER_SANITIZER": "address"}
+      "cacheVariables": {"CIPHER_SANITIZER": "address", "CIPHER_CONAN_TOOLCHAIN": "${sourceDir}/build/conan/asan/conan_toolchain.cmake"}
     },
     {
       "name": "ubsan",
       "inherits": "dev",
       "binaryDir": "${sourceDir}/build/ubsan",
-      "cacheVariables": {"CIPHER_SANITIZER": "undefined"}
+      "cacheVariables": {"CIPHER_SANITIZER": "undefined", "CIPHER_CONAN_TOOLCHAIN": "${sourceDir}/build/conan/ubsan/conan_toolchain.cmake"}
     },
     {
       "name": "tsan",
       "inherits": "dev",
       "binaryDir": "${sourceDir}/build/tsan",
-      "cacheVariables": {"CIPHER_SANITIZER": "thread"}
+      "cacheVariables": {"CIPHER_SANITIZER": "thread", "CIPHER_CONAN_TOOLCHAIN": "${sourceDir}/build/conan/tsan/conan_toolchain.cmake"}
     },
     {
       "name": "coverage",
       "inherits": "dev",
       "binaryDir": "${sourceDir}/build/coverage",
-      "cacheVariables": {"CIPHER_COVERAGE": "ON"}
+      "cacheVariables": {"CIPHER_COVERAGE": "ON", "CIPHER_CONAN_TOOLCHAIN": "${sourceDir}/build/conan/coverage/conan_toolchain.cmake"}
     },
     {
       "name": "benchmark",
       "inherits": "release",
       "binaryDir": "${sourceDir}/build/benchmark",
-      "cacheVariables": {"CIPHER_BENCHMARKS": "ON"}
+      "cacheVariables": {"CIPHER_BENCHMARKS": "ON", "CIPHER_CONAN_TOOLCHAIN": "${sourceDir}/build/conan/benchmark/conan_toolchain.cmake"}
     },
     {
       "name": "fuzz",
@@ -59,7 +59,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "CMAKE_CXX_COMPILER": "clang++",
-        "CIPHER_FUZZING": "ON"
+        "CIPHER_FUZZING": "ON",
+        "CIPHER_CONAN_TOOLCHAIN": "${sourceDir}/build/conan/fuzz/conan_toolchain.cmake"
       }
     }
   ],
