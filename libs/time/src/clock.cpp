@@ -11,12 +11,12 @@ bool compatible(MonotonicReading left, MonotonicReading right) noexcept {
 cipher::core::Result<std::int64_t> elapsed(MonotonicReading start,
                                            MonotonicReading end) noexcept {
     if (!compatible(start, end)) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::ClockMismatch, cipher::core::ErrorDomain::Time,
             "monotonic readings belong to different host or boot identities"));
     }
     if (end.nanoseconds < start.nanoseconds) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::OutOfRange, cipher::core::ErrorDomain::Time,
             "monotonic reading regressed within the same boot"));
     }
@@ -44,7 +44,7 @@ cipher::core::Result<void> SimulatedClock::advance_to(std::int64_t next_ns) noex
             return {};
         }
     }
-    return std::unexpected(cipher::core::make_error(
+    return cipher::core::unexpected(cipher::core::make_error(
         cipher::core::ErrorCode::OutOfRange, cipher::core::ErrorDomain::Time,
         "simulated clock cannot move backwards"));
 }

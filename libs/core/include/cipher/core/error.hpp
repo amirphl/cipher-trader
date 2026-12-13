@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
-#include <expected>
 #include <string_view>
+#include <type_traits>
+#include <utility>
+#include <variant>
 
 namespace cipher::core {
 
@@ -69,8 +71,62 @@ private:
     }
 };
 
+struct Unexpected {
+    Error error;
+};
+
+[[nodiscard]] inline Unexpected unexpected(Error error) noexcept {
+    return Unexpected{std::move(error)};
+}
+
 template <typename T>
-using Result = std::expected<T, Error>;
+class Result {
+public:
+    template <typename U = T>
+    requires std::is_constructible_v<T, U&&>
+    Result(U&& value) : storage_(std::forward<U>(value)) {}
+    Result(Unexpected unexpected) : storage_(std::move(unexpected.error)) {}
+
+    [[nodiscard]] bool has_value() const noexcept { return std::holds_alternative<T>(storage_); }
+    [[nodiscard]] explicit operator bool() const noexcept { return has_value(); }
+    [[nodiscard]] T& value() & { return std::get<T>(storage_); }
+    [[nodiscard]] const T& value() const& { return std::get<T>(storage_); }
+    [[nodiscard]] Error& error() & { return std::get<Error>(storage_); }
+    [[nodiscard]] const Error& error() const& { return std::get<Error>(storage_); }
+    [[nodiscard]] T& operator*() & { return value(); }
+    [[nodiscard]] const T& operator*() const& { return value(); }
+    [[nodiscard]] T* operator->() { return &value(); }
+    [[nodiscard]] const T* operator->() const { return &value(); }
+
+    template <typename F>
+    [[nodiscard]] auto transform(F&& function) {
+        using Output = std::invoke_result_t<F, T&>;
+        if (!has_value()) return Result<Output>{unexpected(error())};
+        return Result<Output>{std::forward<F>(function)(value())};
+    }
+
+    friend bool operator==(const Result& result, const T& expected) {
+        return result.has_value() && result.value() == expected;
+    }
+
+private:
+    std::variant<T, Error> storage_;
+};
+
+template <>
+class Result<void> {
+public:
+    Result() = default;
+    Result(Unexpected unexpected) : error_(std::move(unexpected.error)), failed_(true) {}
+    [[nodiscard]] bool has_value() const noexcept { return !failed_; }
+    [[nodiscard]] explicit operator bool() const noexcept { return has_value(); }
+    [[nodiscard]] const Error& error() const { return error_; }
+    void value() const noexcept {}
+
+private:
+    Error error_{ErrorCode::Internal, ErrorDomain::Core, "unused error"};
+    bool failed_ = false;
+};
 
 inline Error make_error(ErrorCode code, ErrorDomain domain, std::string_view message,
                         bool retryable = false, std::string_view context = {}) noexcept {

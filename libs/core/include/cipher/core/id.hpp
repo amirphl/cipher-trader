@@ -17,7 +17,7 @@ class StrongId {
 public:
     static Result<StrongId> parse(std::string_view text) noexcept {
         if (text.size() != 36) {
-            return std::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
+            return cipher::core::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
                                               "strong ID must contain 36 canonical characters"));
         }
         StrongId id;
@@ -25,7 +25,7 @@ public:
         for (std::size_t index = 0; index < text.size();) {
             if (index == 8 || index == 13 || index == 18 || index == 23) {
                 if (text[index] != '-') {
-                    return std::unexpected(make_error(
+                    return cipher::core::unexpected(make_error(
                         ErrorCode::ParseFailed, ErrorDomain::Core, "strong ID hyphen is misplaced"));
                 }
                 index += 1;
@@ -34,7 +34,7 @@ public:
             const auto high = nibble(text[index]);
             const auto low = nibble(text[index + 1]);
             if (!high || !low) {
-                return std::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
+                return cipher::core::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
                                                   "strong ID requires lowercase hexadecimal"));
             }
             id.bytes_[output++] = static_cast<std::byte>((*high << 4U) | *low);

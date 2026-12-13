@@ -51,7 +51,7 @@ template <typename TargetDomain, typename SourceDomain>
     Timestamp<SourceDomain> source, TimeUnit target, ConversionRecord record) noexcept {
     if (record.uncertainty_ns < 0 || record.sample_age_ns < 0 || record.max_sample_age_ns < 0 ||
         record.sample_age_ns > record.max_sample_age_ns) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             record.sample_age_ns > record.max_sample_age_ns
                 ? cipher::core::ErrorCode::StaleSample
                 : cipher::core::ErrorCode::OutOfRange,
@@ -59,19 +59,19 @@ template <typename TargetDomain, typename SourceDomain>
     }
     const auto source_ns = to_nanoseconds(source.ticks, source.unit);
     if (!source_ns) {
-        return std::unexpected(source_ns.error());
+        return cipher::core::unexpected(source_ns.error());
     }
     const auto adjusted = static_cast<cipher::core::WideInt>(*source_ns) + record.offset_ns +
                           record.uncertainty_ns;
     if (adjusted < INT64_MIN || adjusted > INT64_MAX) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::Overflow, cipher::core::ErrorDomain::Time,
             "timestamp conversion exceeds signed range"));
     }
     const auto target_value =
         rescale(static_cast<std::int64_t>(adjusted), TimeUnit::Nanoseconds, target);
     if (!target_value) {
-        return std::unexpected(target_value.error());
+        return cipher::core::unexpected(target_value.error());
     }
     return ConvertedTimestamp<TargetDomain>{
         {*target_value, target, TimeQuality::Converted}, record};

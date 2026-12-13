@@ -12,7 +12,7 @@ bool leap_year(int year) noexcept {
 
 cipher::core::Result<std::int64_t> days_from_civil(CivilDate date) noexcept {
     if (date.year < 1 || date.year > 9999 || date.month < 1 || date.month > 12) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::OutOfRange, cipher::core::ErrorDomain::Time,
             "civil date is outside supported year/month range"));
     }
@@ -22,7 +22,7 @@ cipher::core::Result<std::int64_t> days_from_civil(CivilDate date) noexcept {
         maximum = 29;
     }
     if (date.day < 1 || date.day > maximum) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::OutOfRange, cipher::core::ErrorDomain::Time,
             "civil day is invalid for its month"));
     }
@@ -37,7 +37,7 @@ cipher::core::Result<std::int64_t> days_from_civil(CivilDate date) noexcept {
 
 cipher::core::Result<CivilDate> civil_from_days(std::int64_t days) noexcept {
     if (days < -719162 || days > 2932896) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::OutOfRange, cipher::core::ErrorDomain::Time,
             "day count is outside supported civil range"));
     }
@@ -59,19 +59,19 @@ cipher::core::Result<std::int64_t> civil_to_unix_nanoseconds(
     CivilDate date, int hour, int minute, int second, int nanosecond) noexcept {
     if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59 ||
         nanosecond < 0 || nanosecond >= 1000000000) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::OutOfRange, cipher::core::ErrorDomain::Time,
             "UTC time-of-day component is invalid"));
     }
     const auto days = days_from_civil(date);
     if (!days) {
-        return std::unexpected(days.error());
+        return cipher::core::unexpected(days.error());
     }
     const auto value = static_cast<cipher::core::WideInt>(*days) * 86400 + hour * 3600 + minute * 60 + second;
     const auto nanoseconds = value * 1000000000 + nanosecond;
     if (nanoseconds < std::numeric_limits<std::int64_t>::min() ||
         nanoseconds > std::numeric_limits<std::int64_t>::max()) {
-        return std::unexpected(cipher::core::make_error(
+        return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::Overflow, cipher::core::ErrorDomain::Time,
             "UTC civil timestamp exceeds signed nanosecond range"));
     }
