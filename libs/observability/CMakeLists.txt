@@ -6,5 +6,6 @@ target_include_directories(cipher_observability PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>)
 target_link_libraries(cipher_observability PRIVATE fmt::fmt spdlog::spdlog)
+target_compile_definitions(cipher_observability PRIVATE SPDLOG_FMT_EXTERNAL)
 target_include_directories(cipher_observability SYSTEM PRIVATE ${fmt_INCLUDE_DIRS} ${spdlog_INCLUDE_DIRS})
 cipher_apply_project_options(cipher_observability PRIVATE)
