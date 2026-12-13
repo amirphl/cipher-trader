@@ -41,7 +41,7 @@ class CiContractTest(unittest.TestCase):
         self.assertIn('dependency_evidence.py', workflow)
         for artifact in ('native-', 'dependency-evidence', 'sbom', 'licenses', 'benchmark-smoke'):
             self.assertIn(artifact, workflow)
-        self.assertIn('conan.lock', (ROOT / '.gitignore').read_text())
+        self.assertNotIn('conan.lock', (ROOT / '.gitignore').read_text())
         for uses in re.findall(r'uses:\s*([^\s]+)', workflow):
             self.assertRegex(uses, r'@[0-9a-f]{40}$')
 
