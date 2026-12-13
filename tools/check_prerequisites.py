@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+import os
 import platform
 import re
 import subprocess
@@ -59,7 +60,7 @@ def evaluate(runner: Callable[[Sequence[str]], str] = _run) -> list[Check]:
         except (OSError, subprocess.CalledProcessError):
             checks.append(Check(name, False, f'{name} is unavailable'))
     try:
-        checks.append(_compiler_check(runner(('c++', '--version'))))
+        checks.append(_compiler_check(runner((os.environ.get('CXX', 'c++'), '--version'))))
     except (OSError, subprocess.CalledProcessError):
         checks.append(Check('c++', False, 'no C++ compiler is available'))
     return sorted(checks, key=lambda check: check.name)

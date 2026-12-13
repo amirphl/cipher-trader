@@ -41,9 +41,12 @@ cipher::core::Digest256 sign_artifact(std::string_view domain,
     std::vector<std::byte> separated;
     separated.reserve(4 + domain.size() + payload.size());
     const auto length = static_cast<std::uint32_t>(domain.size());
-    for (std::size_t index = 0; index < 4; ++index) {
-        separated.push_back(static_cast<std::byte>((length >> (index * 8U)) & 0xffU));
-    }
+    const std::array<std::byte, 4> length_bytes{
+        static_cast<std::byte>(length & 0xffU),
+        static_cast<std::byte>((length >> 8U) & 0xffU),
+        static_cast<std::byte>((length >> 16U) & 0xffU),
+        static_cast<std::byte>((length >> 24U) & 0xffU)};
+    separated.insert(separated.end(), length_bytes.begin(), length_bytes.end());
     separated.insert(separated.end(), reinterpret_cast<const std::byte*>(domain.data()),
                      reinterpret_cast<const std::byte*>(domain.data() + domain.size()));
     separated.insert(separated.end(), payload.begin(), payload.end());
