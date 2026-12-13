@@ -1,3 +1,4 @@
+#include <cipher/core/wide_integer.hpp>
 #include <cipher/numeric/decimal.hpp>
 
 #include <algorithm>
@@ -5,8 +6,8 @@
 
 namespace cipher::numeric {
 namespace {
-__int128 power_of_ten(int exponent) noexcept {
-    __int128 result = 1;
+cipher::core::WideInt power_of_ten(int exponent) noexcept {
+    cipher::core::WideInt result = 1;
     for (int index = 0; index < exponent; ++index) {
         result *= 10;
     }
@@ -18,7 +19,7 @@ cipher::core::Error decimal_error(cipher::core::ErrorCode code,
     return cipher::core::make_error(code, cipher::core::ErrorDomain::Numeric, message);
 }
 
-cipher::core::Result<std::int64_t> narrow(__int128 value) noexcept {
+cipher::core::Result<std::int64_t> narrow(cipher::core::WideInt value) noexcept {
     if (value < std::numeric_limits<std::int64_t>::min() ||
         value > std::numeric_limits<std::int64_t>::max()) {
         return std::unexpected(decimal_error(cipher::core::ErrorCode::Overflow,
@@ -27,7 +28,7 @@ cipher::core::Result<std::int64_t> narrow(__int128 value) noexcept {
     return static_cast<std::int64_t>(value);
 }
 
-__int128 round_quotient(__int128 numerator, __int128 denominator,
+cipher::core::WideInt round_quotient(cipher::core::WideInt numerator, cipher::core::WideInt denominator,
                         RoundingMode mode) noexcept {
     const bool negative = (numerator < 0) != (denominator < 0);
     const auto abs_numerator = numerator < 0 ? -numerator : numerator;
@@ -71,7 +72,7 @@ cipher::core::Result<Decimal> Decimal::parse(std::string_view text) noexcept {
         return std::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
                                               "decimal requires digits before decimal point"));
     }
-    unsigned __int128 magnitude = 0;
+    cipher::core::WideUnsigned magnitude = 0;
     int scale = 0;
     bool point = false;
     bool any_fraction = false;
@@ -99,14 +100,14 @@ cipher::core::Result<Decimal> Decimal::parse(std::string_view text) noexcept {
         return std::unexpected(decimal_error(cipher::core::ErrorCode::ParseFailed,
                                               "decimal point requires fractional digits"));
     }
-    const auto limit = negative ? (static_cast<unsigned __int128>(1) << 63U)
-                                : static_cast<unsigned __int128>(
+    const auto limit = negative ? (static_cast<cipher::core::WideUnsigned>(1) << 63U)
+                                : static_cast<cipher::core::WideUnsigned>(
                                       std::numeric_limits<std::int64_t>::max());
     if (magnitude > limit) {
         return std::unexpected(decimal_error(cipher::core::ErrorCode::Overflow,
                                               "decimal coefficient exceeds int64 range"));
     }
-    if (negative && magnitude == (static_cast<unsigned __int128>(1) << 63U)) {
+    if (negative && magnitude == (static_cast<cipher::core::WideUnsigned>(1) << 63U)) {
         return Decimal{std::numeric_limits<std::int64_t>::min(), static_cast<std::uint8_t>(scale)};
     }
     const auto coefficient = static_cast<std::int64_t>(magnitude);
@@ -124,7 +125,7 @@ cipher::core::Result<Decimal> Decimal::create(std::int64_t coefficient,
 
 std::string Decimal::to_string() const {
     const auto negative = coefficient < 0;
-    const auto magnitude = static_cast<unsigned __int128>(negative ? -static_cast<__int128>(coefficient)
+    const auto magnitude = static_cast<cipher::core::WideUnsigned>(negative ? -static_cast<cipher::core::WideInt>(coefficient)
                                                                    : coefficient);
     std::string digits = "0";
     if (magnitude != 0) {
@@ -155,7 +156,7 @@ cipher::core::Result<Decimal> Decimal::rescale(std::uint8_t target_scale,
                                               "target scale exceeds 18"));
     }
     if (target_scale >= scale) {
-        const auto value = static_cast<__int128>(coefficient) * power_of_ten(target_scale - scale);
+        const auto value = static_cast<cipher::core::WideInt>(coefficient) * power_of_ten(target_scale - scale);
         const auto narrowed = narrow(value);
         if (!narrowed) return std::unexpected(narrowed.error());
         return Decimal{*narrowed, target_scale};
@@ -167,8 +168,8 @@ cipher::core::Result<Decimal> Decimal::rescale(std::uint8_t target_scale,
 
 cipher::core::Result<Decimal> Decimal::add(Decimal other) const noexcept {
     const auto common_scale = std::max(scale, other.scale);
-    const auto left = static_cast<__int128>(coefficient) * power_of_ten(common_scale - scale);
-    const auto right = static_cast<__int128>(other.coefficient) * power_of_ten(common_scale - other.scale);
+    const auto left = static_cast<cipher::core::WideInt>(coefficient) * power_of_ten(common_scale - scale);
+    const auto right = static_cast<cipher::core::WideInt>(other.coefficient) * power_of_ten(common_scale - other.scale);
     const auto value = narrow(left + right);
     if (!value) return std::unexpected(value.error());
     return Decimal{*value, common_scale};
@@ -176,8 +177,8 @@ cipher::core::Result<Decimal> Decimal::add(Decimal other) const noexcept {
 
 cipher::core::Result<Decimal> Decimal::subtract(Decimal other) const noexcept {
     const auto common_scale = std::max(scale, other.scale);
-    const auto left = static_cast<__int128>(coefficient) * power_of_ten(common_scale - scale);
-    const auto right = static_cast<__int128>(other.coefficient) * power_of_ten(common_scale - other.scale);
+    const auto left = static_cast<cipher::core::WideInt>(coefficient) * power_of_ten(common_scale - scale);
+    const auto right = static_cast<cipher::core::WideInt>(other.coefficient) * power_of_ten(common_scale - other.scale);
     const auto value = narrow(left - right);
     if (!value) return std::unexpected(value.error());
     return Decimal{*value, common_scale};
@@ -189,7 +190,7 @@ cipher::core::Result<Decimal> Decimal::multiply(Decimal other) const noexcept {
         return std::unexpected(decimal_error(cipher::core::ErrorCode::InvalidScale,
                                               "exact product scale exceeds 18"));
     }
-    const auto value = narrow(static_cast<__int128>(coefficient) * other.coefficient);
+    const auto value = narrow(static_cast<cipher::core::WideInt>(coefficient) * other.coefficient);
     if (!value) return std::unexpected(value.error());
     return Decimal{*value, static_cast<std::uint8_t>(result_scale)};
 }
@@ -206,8 +207,8 @@ cipher::core::Result<Decimal> Decimal::divide(Decimal divisor, std::uint8_t resu
     }
     const auto numerator_power = static_cast<int>(result_scale) + divisor.scale;
     const auto denominator_power = static_cast<int>(scale);
-    __int128 numerator = coefficient;
-    __int128 denominator = divisor.coefficient;
+    cipher::core::WideInt numerator = coefficient;
+    cipher::core::WideInt denominator = divisor.coefficient;
     if (numerator_power >= denominator_power) {
         numerator *= power_of_ten(numerator_power - denominator_power);
     } else {
@@ -219,8 +220,8 @@ cipher::core::Result<Decimal> Decimal::divide(Decimal divisor, std::uint8_t resu
 
 int Decimal::compare(Decimal other) const noexcept {
     const auto common_scale = std::max(scale, other.scale);
-    const auto left = static_cast<__int128>(coefficient) * power_of_ten(common_scale - scale);
-    const auto right = static_cast<__int128>(other.coefficient) * power_of_ten(common_scale - other.scale);
+    const auto left = static_cast<cipher::core::WideInt>(coefficient) * power_of_ten(common_scale - scale);
+    const auto right = static_cast<cipher::core::WideInt>(other.coefficient) * power_of_ten(common_scale - other.scale);
     return left < right ? -1 : (left > right ? 1 : 0);
 }
 

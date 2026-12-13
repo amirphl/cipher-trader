@@ -18,10 +18,16 @@ target_link_libraries(cipher_unit_tests PRIVATE
     cipher_simd
     cipher_security
     cipher_event
-    cipher_observability
-    GTest::gtest_main)
+    cipher_observability)
 target_include_directories(cipher_unit_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 cipher_apply_project_options(cipher_unit_tests PRIVATE)
 
 include(GoogleTest)
+if(TARGET gtest::gtest_main)
+    set(CIPHER_GTEST_MAIN gtest::gtest_main)
+else()
+    set(CIPHER_GTEST_MAIN GTest::gtest_main)
+endif()
+target_link_libraries(cipher_unit_tests PRIVATE ${CIPHER_GTEST_MAIN})
+target_include_directories(cipher_unit_tests SYSTEM PRIVATE ${GTest_INCLUDE_DIRS})
 gtest_discover_tests(cipher_unit_tests)

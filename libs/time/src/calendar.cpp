@@ -1,3 +1,4 @@
+#include <cipher/core/wide_integer.hpp>
 #include <cipher/time/calendar.hpp>
 
 #include <limits>
@@ -66,7 +67,7 @@ cipher::core::Result<std::int64_t> civil_to_unix_nanoseconds(
     if (!days) {
         return std::unexpected(days.error());
     }
-    const auto value = static_cast<__int128>(*days) * 86400 + hour * 3600 + minute * 60 + second;
+    const auto value = static_cast<cipher::core::WideInt>(*days) * 86400 + hour * 3600 + minute * 60 + second;
     const auto nanoseconds = value * 1000000000 + nanosecond;
     if (nanoseconds < std::numeric_limits<std::int64_t>::min() ||
         nanoseconds > std::numeric_limits<std::int64_t>::max()) {

@@ -3,6 +3,7 @@ add_executable(cipher_cli
     doctor.cpp)
 add_executable(cipher::cli ALIAS cipher_cli)
 target_include_directories(cipher_cli PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(cipher_cli SYSTEM PRIVATE ${CLI11_INCLUDE_DIRS} ${fmt_INCLUDE_DIRS})
 target_link_libraries(cipher_cli PRIVATE
     cipher_core
     CLI11::CLI11

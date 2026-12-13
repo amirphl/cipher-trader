@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cipher/core/error.hpp>
+#include <cipher/core/wide_integer.hpp>
 
 #include <cstdint>
 
@@ -60,7 +61,7 @@ template <typename TargetDomain, typename SourceDomain>
     if (!source_ns) {
         return std::unexpected(source_ns.error());
     }
-    const auto adjusted = static_cast<__int128>(*source_ns) + record.offset_ns +
+    const auto adjusted = static_cast<cipher::core::WideInt>(*source_ns) + record.offset_ns +
                           record.uncertainty_ns;
     if (adjusted < INT64_MIN || adjusted > INT64_MAX) {
         return std::unexpected(cipher::core::make_error(
