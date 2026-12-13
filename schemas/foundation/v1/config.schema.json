@@ -1,0 +1,18 @@
+{
+  "id": "cipher.config",
+  "version": 1,
+  "owner": "core",
+  "status": "frozen",
+  "canonical_encoding": "sorted unique keys, typed values, provenance, sensitive values replaced before digest",
+  "max_size": 65536,
+  "max_depth": 4,
+  "unknown_fields": "reject",
+  "fields": [
+    {"number": 1, "name": "key", "type": "text", "required": true},
+    {"number": 2, "name": "value", "type": "typed-variant", "required": true},
+    {"number": 3, "name": "source", "type": "enum", "required": true},
+    {"number": 4, "name": "sensitive", "type": "bool", "required": true}
+  ],
+  "required_fields": [1, 2, 3, 4],
+  "fixtures": ["valid/decimal.json"]
+}

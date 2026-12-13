@@ -5,47 +5,130 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   native:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-24.04, cc: gcc-14, cxx: g++-14}
-          - {os: ubuntu-24.04, cc: clang-18, cxx: clang++-18}
-          - {os: macos-14, cc: clang, cxx: clang++}
+          - {os: ubuntu-24.04, cc: gcc-14, cxx: g++-14, profile: linux-gcc14}
+          - {os: ubuntu-24.04, cc: clang-18, cxx: clang++-18, profile: linux-clang18}
+          - {os: macos-14, cc: clang, cxx: clang++, profile: macos-arm64}
     runs-on: ${{ matrix.os }}
     env:
       CC: ${{ matrix.cc }}
       CXX: ${{ matrix.cxx }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Install native build prerequisites
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install compiler prerequisites
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libfmt-dev libspdlog-dev libgtest-dev
+          sudo apt-get install -y cmake ninja-build gcc-14 g++-14 clang-18
       - name: Install macOS build prerequisites
         if: runner.os == 'macOS'
-        run: brew install ninja fmt spdlog googletest
+        run: brew install ninja
+      - name: Install locked dependency manager
+        run: pipx install conan==2.30.0
+      - name: Install locked dependencies
+        run: conan install . --profile:host conan/profiles/${{ matrix.profile }} --profile:build conan/profiles/${{ matrix.profile }} --lockfile conan.lock --build missing --output-folder build/conan/dev
+      - name: Dependency graph
+        run: conan graph info . --profile:host conan/profiles/${{ matrix.profile }} --lockfile conan.lock --format=json > build/conan-graph.json
+      - name: Dependency evidence
+        run: python3 tools/dependency_evidence.py --graph build/conan-graph.json --compiler "${{ matrix.cc }} (locked)" --output-dir build/evidence
       - name: Configure
         run: cmake --preset dev
       - name: Build
         run: cmake --build --preset dev
       - name: Native and install-tree tests
-        run: ctest --preset dev --output-on-failure
+        run: ctest --preset dev --output-on-failure --output-junit build/test-results.xml
       - name: Install-tree consumer gate
         run: ctest --preset dev -R install_consumer --output-on-failure
       - name: Tooling tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Doctor machine contract
-        run: ./build/dev/apps/cipher/cipher doctor --output json
+        run: ./build/dev/apps/cipher/cipher doctor --output json > build/doctor.json
       - name: Bootstrap diagnostics
         run: ./tools/bootstrap.sh --check-only
+      - name: Upload native evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-${{ matrix.os }}-${{ matrix.cc }}
+          if-no-files-found: error
+          path: |
+            build/test-results.xml
+            build/doctor.json
+      - name: Upload dependency evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dependency-evidence-${{ matrix.os }}-${{ matrix.cc }}
+          if-no-files-found: error
+          path: build/evidence/dependency-graph.json
+      - name: Upload SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sbom-${{ matrix.os }}-${{ matrix.cc }}
+          if-no-files-found: error
+          path: build/evidence/sbom.cyclonedx.json
+      - name: Upload licenses
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: licenses-${{ matrix.os }}-${{ matrix.cc }}
+          if-no-files-found: error
+          path: build/evidence/licenses.json
+      - name: Upload provenance
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: provenance-${{ matrix.os }}-${{ matrix.cc }}
+          if-no-files-found: error
+          path: build/evidence/provenance.json
 
-  format:
+  quality:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y clang-format
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 clang-format-18 clang-tidy-18 llvm-18
+      - run: pipx install conan==2.30.0
+      - run: conan install . --profile:host conan/profiles/linux-clang18 --profile:build conan/profiles/linux-clang18 --lockfile conan.lock --build missing --output-folder build/conan/asan
+      - run: cmake --preset asan
+      - run: cmake --build --preset asan
+      - run: ctest --preset asan --output-on-failure
       - run: clang-format --dry-run --Werror $(git ls-files '*.cpp' '*.hpp')
+      - run: clang-tidy -p build/asan $(git ls-files '*.cpp' '*.hpp') -- -std=c++23
+      - name: Upload sanitizer logs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sanitizer-evidence
+          if-no-files-found: warn
+          path: build/asan/Testing/Temporary/LastTest.log
+
+  benchmark:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-14 g++-14
+      - run: pipx install conan==2.30.0
+      - run: conan install . --profile:host conan/profiles/linux-gcc14 --profile:build conan/profiles/linux-gcc14 --lockfile conan.lock --build missing --output-folder build/conan/benchmark
+      - run: cmake --preset benchmark
+      - run: cmake --build --preset benchmark
+      - run: ./build/benchmark/tests/benchmarks/cipher_benchmarks --benchmark_format=json --benchmark_out=build/benchmark-results.json
+      - name: Upload benchmark smoke
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: benchmark-smoke
+          if-no-files-found: error
+          path: build/benchmark-results.json
+
+  fuzz-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 llvm-18
+      - run: pipx install conan==2.30.0
+      - run: conan install . --profile:host conan/profiles/linux-clang18 --profile:build conan/profiles/linux-clang18 --lockfile conan.lock --build missing --output-folder build/conan/fuzz
+      - run: cmake --preset fuzz
+      - run: cmake --build --preset fuzz
+      - run: ctest --preset fuzz --output-on-failure

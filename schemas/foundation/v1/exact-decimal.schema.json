@@ -1,0 +1,16 @@
+{
+  "id": "cipher.exact-decimal",
+  "version": 1,
+  "owner": "numeric",
+  "status": "frozen",
+  "canonical_encoding": "signed int64 little-endian coefficient plus uint8 scale (0..18)",
+  "max_size": 64,
+  "max_depth": 2,
+  "unknown_fields": "reject",
+  "fields": [
+    {"number": 1, "name": "coefficient", "type": "int64", "required": true},
+    {"number": 2, "name": "scale", "type": "uint8", "required": true}
+  ],
+  "required_fields": [1, 2],
+  "fixtures": ["valid/decimal.json", "invalid/unknown-mandatory.json"]
+}

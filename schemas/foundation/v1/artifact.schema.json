@@ -1,0 +1,17 @@
+{
+  "id": "cipher.artifact",
+  "version": 1,
+  "owner": "security",
+  "status": "frozen",
+  "canonical_encoding": "domain-separated HMAC-SHA-256 signature over canonical artifact bytes",
+  "max_size": 67108864,
+  "max_depth": 3,
+  "unknown_fields": "reject",
+  "fields": [
+    {"number": 1, "name": "domain", "type": "text", "required": true},
+    {"number": 2, "name": "digest", "type": "sha256", "required": true},
+    {"number": 3, "name": "signature", "type": "hmac-sha256", "required": true}
+  ],
+  "required_fields": [1, 2, 3],
+  "fixtures": ["valid/decimal.json"]
+}

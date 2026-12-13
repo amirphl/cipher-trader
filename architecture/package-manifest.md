@@ -28,7 +28,7 @@ Phase numbers follow `delivery/migration.md`. Ordered implementation units and g
 | `libs/rng` | 1 | core; evaluated counter-based generator |
 | `libs/reference_data` | 2 | core, time, numeric exact types |
 | `libs/instruments` | 2 | core, time, reference_data views |
-| `libs/event` | 2 | core, time, instruments; watermark/source metadata; no codec dependency |
+| `libs/event` | 1 (IP-02) | core, time; base envelopes, watermark/heartbeat metadata and schema registry; no codec dependency |
 | `libs/accounting` | 2 | core, instruments, numeric exact operations |
 | `libs/engine` | 3 | core, time, event plus injected domain ports |
 | `libs/marketdata` | 4 | core, time, instruments, event, reference_data |

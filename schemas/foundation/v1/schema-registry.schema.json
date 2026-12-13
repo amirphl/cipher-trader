@@ -1,0 +1,19 @@
+{
+  "id": "cipher.schema-registry",
+  "version": 1,
+  "owner": "event",
+  "status": "frozen",
+  "canonical_encoding": "sorted descriptors; unique schema ID/version and field numbers; optional-only compatible additions",
+  "max_size": 262144,
+  "max_depth": 6,
+  "unknown_fields": "reject",
+  "fields": [
+    {"number": 1, "name": "id", "type": "text", "required": true},
+    {"number": 2, "name": "version", "type": "uint32", "required": true},
+    {"number": 3, "name": "owner", "type": "text", "required": true},
+    {"number": 4, "name": "canonical_encoding", "type": "text", "required": true},
+    {"number": 5, "name": "fields", "type": "field-descriptor-list", "required": true}
+  ],
+  "required_fields": [1, 2, 3, 4, 5],
+  "fixtures": ["valid/envelope.json", "invalid/duplicate-field.json"]
+}

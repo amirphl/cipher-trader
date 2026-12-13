@@ -12,6 +12,7 @@ class CipherTraderConan(ConanFile):
         self.requires('fmt/12.1.0')
         self.requires('spdlog/1.17.0')
         self.requires('gtest/1.17.0')
+        self.requires('benchmark/1.9.4')
 
     def configure(self):
         self.options['spdlog'].use_external_fmt = True

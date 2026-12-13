@@ -1,5 +1,8 @@
 add_library(cipher_core STATIC
-    src/build_info.cpp)
+    src/build_info.cpp
+    src/canonical.cpp
+    src/config.cpp
+    src/digest.cpp)
 add_library(cipher::core ALIAS cipher_core)
 set_target_properties(cipher_core PROPERTIES EXPORT_NAME core)
 target_include_directories(cipher_core PUBLIC

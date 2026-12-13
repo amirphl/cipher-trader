@@ -1,0 +1,306 @@
+{
+  "reference": "Python 3 Fraction + explicit signed remainder rounding",
+  "schema": "cipher-decimal-vectors/1",
+  "vectors": [
+    {
+      "expected": {
+        "coefficient": "573",
+        "scale": 2,
+        "text": "5.73"
+      },
+      "input": {
+        "a": "1.23",
+        "b": "4.5",
+        "op": "add"
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "-100",
+        "scale": 2,
+        "text": "-1.00"
+      },
+      "input": {
+        "a": "-1.25",
+        "b": "0.25",
+        "op": "add"
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "0",
+        "scale": 2,
+        "text": "0.00"
+      },
+      "input": {
+        "a": "1.00",
+        "b": "1",
+        "op": "subtract"
+      }
+    },
+    {
+      "expected": {
+        "error": "overflow"
+      },
+      "input": {
+        "a": "9223372036854775807",
+        "b": "1",
+        "op": "add"
+      }
+    },
+    {
+      "expected": {
+        "error": "overflow"
+      },
+      "input": {
+        "a": "-9223372036854775808",
+        "b": "-1",
+        "op": "add"
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "30",
+        "scale": 1,
+        "text": "3.0"
+      },
+      "input": {
+        "a": "1.5",
+        "b": "2",
+        "op": "multiply"
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "-900",
+        "scale": 2,
+        "text": "-9.00"
+      },
+      "input": {
+        "a": "-2.25",
+        "b": "4",
+        "op": "multiply"
+      }
+    },
+    {
+      "expected": {
+        "error": "overflow"
+      },
+      "input": {
+        "a": "0.0000000001",
+        "b": "0.0000000001",
+        "op": "multiply"
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "3333",
+        "scale": 4,
+        "text": "0.3333"
+      },
+      "input": {
+        "a": "1",
+        "b": "3",
+        "op": "divide",
+        "scale": 4
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "6667",
+        "scale": 4,
+        "text": "0.6667"
+      },
+      "input": {
+        "a": "2",
+        "b": "3",
+        "op": "divide",
+        "scale": 4
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "-125",
+        "scale": 3,
+        "text": "-0.125"
+      },
+      "input": {
+        "a": "-1",
+        "b": "8",
+        "op": "divide",
+        "scale": 3
+      }
+    },
+    {
+      "expected": {
+        "error": "division_zero"
+      },
+      "input": {
+        "a": "1",
+        "b": "0",
+        "op": "divide",
+        "scale": 2
+      }
+    },
+    {
+      "expected": {
+        "error": "overflow"
+      },
+      "input": {
+        "a": "9223372036854775807",
+        "b": "1",
+        "op": "divide",
+        "scale": 1
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "12",
+        "scale": 2,
+        "text": "0.12"
+      },
+      "input": {
+        "a": "0.125",
+        "op": "rescale",
+        "rounding": "half_even",
+        "scale": 2
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "14",
+        "scale": 2,
+        "text": "0.14"
+      },
+      "input": {
+        "a": "0.135",
+        "op": "rescale",
+        "rounding": "half_even",
+        "scale": 2
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "-12",
+        "scale": 2,
+        "text": "-0.12"
+      },
+      "input": {
+        "a": "-0.125",
+        "op": "rescale",
+        "rounding": "half_even",
+        "scale": 2
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "-12",
+        "scale": 2,
+        "text": "-0.12"
+      },
+      "input": {
+        "a": "-0.125",
+        "op": "rescale",
+        "rounding": "floor",
+        "scale": 2
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "-13",
+        "scale": 2,
+        "text": "-0.13"
+      },
+      "input": {
+        "a": "-0.125",
+        "op": "rescale",
+        "rounding": "ceiling",
+        "scale": 2
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "-12",
+        "scale": 2,
+        "text": "-0.12"
+      },
+      "input": {
+        "a": "-0.125",
+        "op": "rescale",
+        "rounding": "truncation",
+        "scale": 2
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "-13",
+        "scale": 2,
+        "text": "-0.13"
+      },
+      "input": {
+        "a": "-0.125",
+        "op": "rescale",
+        "rounding": "away_from_zero",
+        "scale": 2
+      }
+    },
+    {
+      "expected": {
+        "coefficient": "1000000000000000000",
+        "scale": 18,
+        "text": "1.000000000000000000"
+      },
+      "input": {
+        "a": "1",
+        "op": "rescale",
+        "rounding": "half_even",
+        "scale": 18
+      }
+    },
+    {
+      "expected": {
+        "text": "0.000000000000000001"
+      },
+      "input": {
+        "a": "0.000000000000000001",
+        "op": "parse"
+      }
+    },
+    {
+      "expected": {
+        "error": "parse"
+      },
+      "input": {
+        "a": "1e3",
+        "op": "parse"
+      }
+    },
+    {
+      "expected": {
+        "error": "parse"
+      },
+      "input": {
+        "a": "1.",
+        "op": "parse"
+      }
+    },
+    {
+      "expected": {
+        "error": "parse"
+      },
+      "input": {
+        "a": "-.5",
+        "op": "parse"
+      }
+    },
+    {
+      "expected": {
+        "text": "9223372036854775808"
+      },
+      "input": {
+        "a": "9223372036854775808",
+        "op": "parse"
+      }
+    }
+  ]
+}

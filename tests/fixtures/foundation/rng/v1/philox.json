@@ -1,0 +1,59 @@
+{
+  "addressable": [
+    {
+      "index": 0,
+      "output": [
+        "0598de3a",
+        "98d2802e"
+      ]
+    },
+    {
+      "index": 1,
+      "output": [
+        "5f027b1e",
+        "b2571bcc"
+      ]
+    },
+    {
+      "index": 4294967295,
+      "output": [
+        "692858e1",
+        "f906bbe0"
+      ]
+    },
+    {
+      "index": 4294967296,
+      "output": [
+        "40dc5355",
+        "4962507b"
+      ]
+    },
+    {
+      "index": 18446744073709551615,
+      "output": [
+        "917bce08",
+        "bfd2df9c"
+      ]
+    }
+  ],
+  "generator": "Philox4x32-10",
+  "known_answer": {
+    "counter": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "key": [
+      0,
+      0
+    ],
+    "output": [
+      "6627e8d5",
+      "e169c58d",
+      "bc57ac4c",
+      "9b00dbd8"
+    ]
+  },
+  "schema": "cipher-philox-vectors/1"
+}

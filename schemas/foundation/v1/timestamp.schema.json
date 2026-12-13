@@ -1,0 +1,18 @@
+{
+  "id": "cipher.timestamp",
+  "version": 1,
+  "owner": "time",
+  "status": "frozen",
+  "canonical_encoding": "int64 ticks, uint8 unit, uint8 quality; domain is schema-owned",
+  "max_size": 128,
+  "max_depth": 3,
+  "unknown_fields": "reject",
+  "fields": [
+    {"number": 1, "name": "ticks", "type": "int64", "required": true},
+    {"number": 2, "name": "unit", "type": "enum", "required": true},
+    {"number": 3, "name": "quality", "type": "enum", "required": true},
+    {"number": 4, "name": "uncertainty", "type": "conversion-record", "required": false}
+  ],
+  "required_fields": [1, 2, 3],
+  "fixtures": ["valid/envelope.json"]
+}

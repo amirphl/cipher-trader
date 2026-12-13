@@ -14,6 +14,10 @@ Eliminate blinker, wsaccel, statsmodels, joblib in native runtime, starkbank-ecd
 
 `extra.md` introduces candidates, not automatic approvals: Random123/Philox for cross-platform addressable RNG, Google Highway for selectively measured SIMD kernels, Tracy for compile-time optional profiling, oneTBB for bounded task arenas/NUMA-aware research scheduling, mimalloc or jemalloc for profile-specific allocator experiments, and Aeron/Aeron Archive for future separated low-latency processes. `architecture/low-latency-live.md` additionally requires measured review for PGO/post-link tools, huge pages and kernel-bypass/user-space networking. Distributed object storage and frontend frameworks are selected only by their owning ADRs. Portfolio construction, scenario risk, model governance and TCA initially reuse approved Eigen/Boost.Math/native components; no new universal dependency is mandated. Each candidate must pass the same license, security, platform, lockfile, footprint and benchmark review. Scalar/native, system-allocator, in-process and Unix-socket paths remain functional; none of these candidates becomes a universal dependency merely because an extension seam exists.
 
+## Current foundation inventory
+
+The initial lockfile covers CLI11 2.6.2, fmt 12.1.0, spdlog 1.17.0, GoogleTest 1.17.0, and Google Benchmark 1.9.4. Profiles live under `conan/profiles` for Linux GCC 14, Linux Clang 18, and macOS ARM64 Apple Clang. CI requires `--lockfile conan.lock`; local CMake fallback is diagnostic only and is not release provenance. The 2026-12-14 Conan Center HTTP 403 prevented lock generation and is recorded in the IP-01 evidence.
+
 ## Review
 
 No convenience package is added merely to imitate a Python API. Prefer small Jesse abstractions where the need is narrow. Updates run unit/integration/parity/fuzz/license and performance gates, with special scrutiny for timezone, NumPy-reference, crypto, network, storage-format, and ABI behavior.
