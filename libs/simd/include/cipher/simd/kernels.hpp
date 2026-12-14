@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cipher/simd/dispatch.hpp>
-
 #include <span>
 
 namespace cipher::simd {

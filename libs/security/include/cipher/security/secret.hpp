@@ -7,7 +7,7 @@
 namespace cipher::security {
 
 class SecretString {
-public:
+   public:
     explicit SecretString(std::string value) : value_(std::move(value)) {}
     ~SecretString();
     SecretString(const SecretString&) = default;
@@ -20,7 +20,7 @@ public:
         return "[REDACTED]";
     }
 
-private:
+   private:
     std::string value_;
 };
 

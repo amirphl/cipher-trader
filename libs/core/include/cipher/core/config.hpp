@@ -2,7 +2,6 @@
 
 #include <cipher/core/digest.hpp>
 #include <cipher/core/error.hpp>
-
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -25,14 +24,14 @@ struct ConfigField {
 };
 
 class ConfigSet {
-public:
+   public:
     static Result<ConfigSet> create(std::vector<ConfigField> fields);
     [[nodiscard]] std::vector<std::byte> canonical_bytes() const;
     [[nodiscard]] Digest256 digest() const;
     [[nodiscard]] std::string redacted_display() const;
     [[nodiscard]] const std::vector<ConfigField>& fields() const noexcept { return fields_; }
 
-private:
+   private:
     explicit ConfigSet(std::vector<ConfigField> fields) : fields_(std::move(fields)) {}
     std::vector<ConfigField> fields_;
 };

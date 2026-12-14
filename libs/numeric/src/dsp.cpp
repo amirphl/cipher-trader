@@ -1,5 +1,4 @@
 #include <cipher/numeric/dsp.hpp>
-
 #include <cmath>
 
 namespace cipher::numeric {
@@ -35,8 +34,8 @@ cipher::core::Result<std::vector<double>> rolling_sum(std::span<const double> in
     return output;
 }
 
-cipher::core::Result<std::vector<double>> fir_filter(
-    std::span<const double> input, std::span<const double> coefficients) {
+cipher::core::Result<std::vector<double>> fir_filter(std::span<const double> input,
+                                                     std::span<const double> coefficients) {
     if (coefficients.empty()) {
         return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::OutOfRange, cipher::core::ErrorDomain::Numeric,

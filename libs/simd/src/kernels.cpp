@@ -1,6 +1,5 @@
-#include <cipher/simd/kernels.hpp>
-
 #include <algorithm>
+#include <cipher/simd/kernels.hpp>
 
 namespace cipher::simd {
 

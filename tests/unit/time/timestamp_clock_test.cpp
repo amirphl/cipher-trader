@@ -1,8 +1,7 @@
-#include <cipher/time/clock.hpp>
-#include <cipher/time/timestamp.hpp>
-
 #include <gtest/gtest.h>
 
+#include <cipher/time/clock.hpp>
+#include <cipher/time/timestamp.hpp>
 #include <limits>
 
 namespace {
@@ -12,8 +11,9 @@ TEST(Timestamp, RescalesExactlyAndRejectsOverflowOrPrecisionLoss) {
     EXPECT_EQ(rescale(1, TimeUnit::Seconds, TimeUnit::Nanoseconds), 1000000000);
     EXPECT_EQ(rescale(1500, TimeUnit::Milliseconds, TimeUnit::Seconds).error().code(),
               cipher::core::ErrorCode::InvalidScale);
-    EXPECT_FALSE(rescale(std::numeric_limits<std::int64_t>::max(), TimeUnit::Seconds,
-                         TimeUnit::Nanoseconds).has_value());
+    EXPECT_FALSE(
+        rescale(std::numeric_limits<std::int64_t>::max(), TimeUnit::Seconds, TimeUnit::Nanoseconds)
+            .has_value());
 }
 
 TEST(Timestamp, AppliesOffsetAndUncertaintyWithoutClampingNegativeLatency) {

@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cipher/core/error.hpp>
-
 #include <span>
 
 namespace cipher::numeric {

@@ -1,7 +1,6 @@
-#include <cipher/security/artifact.hpp>
-
 #include <algorithm>
 #include <array>
+#include <cipher/security/artifact.hpp>
 #include <cstdint>
 #include <vector>
 
@@ -35,17 +34,15 @@ cipher::core::Digest256 hmac_sha256(std::span<const std::byte> key,
     return cipher::core::sha256(outer);
 }
 
-cipher::core::Digest256 sign_artifact(std::string_view domain,
-                                      std::span<const std::byte> key,
+cipher::core::Digest256 sign_artifact(std::string_view domain, std::span<const std::byte> key,
                                       std::span<const std::byte> payload) {
     std::vector<std::byte> separated;
     separated.reserve(4 + domain.size() + payload.size());
     const auto length = static_cast<std::uint32_t>(domain.size());
-    const std::array<std::byte, 4> length_bytes{
-        static_cast<std::byte>(length & 0xffU),
-        static_cast<std::byte>((length >> 8U) & 0xffU),
-        static_cast<std::byte>((length >> 16U) & 0xffU),
-        static_cast<std::byte>((length >> 24U) & 0xffU)};
+    const std::array<std::byte, 4> length_bytes{static_cast<std::byte>(length & 0xffU),
+                                                static_cast<std::byte>((length >> 8U) & 0xffU),
+                                                static_cast<std::byte>((length >> 16U) & 0xffU),
+                                                static_cast<std::byte>((length >> 24U) & 0xffU)};
     separated.insert(separated.end(), length_bytes.begin(), length_bytes.end());
     separated.insert(separated.end(), reinterpret_cast<const std::byte*>(domain.data()),
                      reinterpret_cast<const std::byte*>(domain.data() + domain.size()));
@@ -54,8 +51,7 @@ cipher::core::Digest256 sign_artifact(std::string_view domain,
 }
 
 bool verify_artifact(std::string_view domain, std::span<const std::byte> key,
-                     std::span<const std::byte> payload,
-                     const cipher::core::Digest256& signature) {
+                     std::span<const std::byte> payload, const cipher::core::Digest256& signature) {
     const auto expected = sign_artifact(domain, key, payload);
     unsigned int difference = 0;
     for (std::size_t index = 0; index < 32; ++index) {

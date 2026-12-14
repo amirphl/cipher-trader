@@ -1,7 +1,6 @@
-#include <cipher/numeric/decimal.hpp>
-
 #include <gtest/gtest.h>
 
+#include <cipher/numeric/decimal.hpp>
 #include <limits>
 
 namespace {
@@ -23,7 +22,11 @@ TEST(Decimal, ParsesAndFormatsCanonicalCoefficientScale) {
 }
 
 TEST(Decimal, AppliesEverySignedRoundingModeWithoutSaturation) {
-    struct Case { std::string_view text; RoundingMode mode; std::string_view expected; };
+    struct Case {
+        std::string_view text;
+        RoundingMode mode;
+        std::string_view expected;
+    };
     const Case cases[] = {
         {"-0.125", RoundingMode::HalfEven, "-0.12"},
         {"-0.125", RoundingMode::Floor, "-0.13"},
@@ -39,21 +42,25 @@ TEST(Decimal, AppliesEverySignedRoundingModeWithoutSaturation) {
     const auto overflow = Decimal::parse("9223372036854775807")->add(*Decimal::parse("1"));
     ASSERT_FALSE(overflow.has_value());
     EXPECT_EQ(overflow.error().code(), ErrorCode::Overflow);
-    EXPECT_FALSE(Decimal::parse("0.0000000001")->multiply(*Decimal::parse("0.0000000001")).has_value());
-    const auto minimum_difference = Decimal::parse("-1")->subtract(
-        *Decimal::parse("-9223372036854775808"));
+    EXPECT_FALSE(
+        Decimal::parse("0.0000000001")->multiply(*Decimal::parse("0.0000000001")).has_value());
+    const auto minimum_difference =
+        Decimal::parse("-1")->subtract(*Decimal::parse("-9223372036854775808"));
     ASSERT_TRUE(minimum_difference.has_value());
     EXPECT_EQ(minimum_difference->to_string(), "9223372036854775807");
 }
 
 TEST(Decimal, DividesWithWiderIntermediatesAndComparesExactly) {
-    EXPECT_EQ(Decimal::parse("1")->divide(*Decimal::parse("3"), 4, RoundingMode::HalfEven)
-                  ->to_string(), "0.3333");
-    EXPECT_EQ(Decimal::parse("2")->divide(*Decimal::parse("3"), 4, RoundingMode::HalfEven)
-                  ->to_string(), "0.6667");
+    EXPECT_EQ(
+        Decimal::parse("1")->divide(*Decimal::parse("3"), 4, RoundingMode::HalfEven)->to_string(),
+        "0.3333");
+    EXPECT_EQ(
+        Decimal::parse("2")->divide(*Decimal::parse("3"), 4, RoundingMode::HalfEven)->to_string(),
+        "0.6667");
     EXPECT_EQ(Decimal::parse("1.23")->compare(*Decimal::parse("1.2300")), 0);
-    EXPECT_EQ(Decimal::parse("1")->divide(*Decimal::parse("0"), 2, RoundingMode::HalfEven)
-                  .error().code(), ErrorCode::DivisionByZero);
+    EXPECT_EQ(
+        Decimal::parse("1")->divide(*Decimal::parse("0"), 2, RoundingMode::HalfEven).error().code(),
+        ErrorCode::DivisionByZero);
     EXPECT_EQ((Price{{15, 1}}.value.compare(Quantity{{15, 1}}.value)), 0);
 }
 }  // namespace

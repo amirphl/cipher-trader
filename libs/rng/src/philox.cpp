@@ -2,9 +2,8 @@
 
 namespace cipher::rng {
 
-std::array<std::uint32_t, 4> Philox4x32_10::draw(
-    std::array<std::uint32_t, 4> counter,
-    std::array<std::uint32_t, 2> key) noexcept {
+std::array<std::uint32_t, 4> Philox4x32_10::draw(std::array<std::uint32_t, 4> counter,
+                                                 std::array<std::uint32_t, 2> key) noexcept {
     for (int round = 0; round < 10; ++round) {
         const auto product0 = static_cast<std::uint64_t>(0xd2511f53U) * counter[0];
         const auto product1 = static_cast<std::uint64_t>(0xcd9e8d57U) * counter[2];

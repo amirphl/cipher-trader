@@ -2,7 +2,6 @@
 
 #include <cipher/core/error.hpp>
 #include <cipher/core/wide_integer.hpp>
-
 #include <cstdint>
 
 namespace cipher::time {
@@ -41,10 +40,10 @@ struct ConvertedTimestamp {
     ConversionRecord record;
 };
 
-[[nodiscard]] cipher::core::Result<std::int64_t> to_nanoseconds(
-    std::int64_t ticks, TimeUnit unit) noexcept;
-[[nodiscard]] cipher::core::Result<std::int64_t> rescale(
-    std::int64_t ticks, TimeUnit source, TimeUnit target) noexcept;
+[[nodiscard]] cipher::core::Result<std::int64_t> to_nanoseconds(std::int64_t ticks,
+                                                                TimeUnit unit) noexcept;
+[[nodiscard]] cipher::core::Result<std::int64_t> rescale(std::int64_t ticks, TimeUnit source,
+                                                         TimeUnit target) noexcept;
 
 template <typename TargetDomain, typename SourceDomain>
 [[nodiscard]] cipher::core::Result<ConvertedTimestamp<TargetDomain>> convert(
@@ -52,17 +51,16 @@ template <typename TargetDomain, typename SourceDomain>
     if (record.uncertainty_ns < 0 || record.sample_age_ns < 0 || record.max_sample_age_ns < 0 ||
         record.sample_age_ns > record.max_sample_age_ns) {
         return cipher::core::unexpected(cipher::core::make_error(
-            record.sample_age_ns > record.max_sample_age_ns
-                ? cipher::core::ErrorCode::StaleSample
-                : cipher::core::ErrorCode::OutOfRange,
+            record.sample_age_ns > record.max_sample_age_ns ? cipher::core::ErrorCode::StaleSample
+                                                            : cipher::core::ErrorCode::OutOfRange,
             cipher::core::ErrorDomain::Time, "invalid or stale timestamp conversion uncertainty"));
     }
     const auto source_ns = to_nanoseconds(source.ticks, source.unit);
     if (!source_ns) {
         return cipher::core::unexpected(source_ns.error());
     }
-    const auto adjusted = static_cast<cipher::core::WideInt>(*source_ns) + record.offset_ns +
-                          record.uncertainty_ns;
+    const auto adjusted =
+        static_cast<cipher::core::WideInt>(*source_ns) + record.offset_ns + record.uncertainty_ns;
     if (adjusted < INT64_MIN || adjusted > INT64_MAX) {
         return cipher::core::unexpected(cipher::core::make_error(
             cipher::core::ErrorCode::Overflow, cipher::core::ErrorDomain::Time,
@@ -73,8 +71,8 @@ template <typename TargetDomain, typename SourceDomain>
     if (!target_value) {
         return cipher::core::unexpected(target_value.error());
     }
-    return ConvertedTimestamp<TargetDomain>{
-        {*target_value, target, TimeQuality::Converted}, record};
+    return ConvertedTimestamp<TargetDomain>{{*target_value, target, TimeQuality::Converted},
+                                            record};
 }
 
 }  // namespace cipher::time

@@ -99,18 +99,7 @@ jobs:
       - run: cmake --preset asan -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build --preset asan
       - run: ctest --preset asan --output-on-failure
-      - name: Produce formatting patch
-        run: |
-          clang-format-18 -i $(git ls-files '*.cpp' '*.hpp')
-          git diff --binary > build/format.patch
-          test ! -s build/format.patch
-      - name: Upload formatting patch
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: format-patch
-          if-no-files-found: error
-          path: build/format.patch
+      - run: clang-format-18 --dry-run --Werror $(git ls-files '*.cpp' '*.hpp')
       - run: clang-tidy -p build/asan $(git ls-files '*.cpp' '*.hpp') -- -std=c++23
       - name: Upload sanitizer logs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

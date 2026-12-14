@@ -1,16 +1,19 @@
 #include <cipher/core/wide_integer.hpp>
 #include <cipher/time/timestamp.hpp>
-
 #include <limits>
 
 namespace cipher::time {
 namespace {
 std::int64_t unit_factor(TimeUnit unit) noexcept {
     switch (unit) {
-        case TimeUnit::Seconds: return 1000000000;
-        case TimeUnit::Milliseconds: return 1000000;
-        case TimeUnit::Microseconds: return 1000;
-        case TimeUnit::Nanoseconds: return 1;
+        case TimeUnit::Seconds:
+            return 1000000000;
+        case TimeUnit::Milliseconds:
+            return 1000000;
+        case TimeUnit::Microseconds:
+            return 1000;
+        case TimeUnit::Nanoseconds:
+            return 1;
     }
     return 0;
 }
@@ -25,9 +28,9 @@ cipher::core::Result<std::int64_t> rescale(std::int64_t ticks, TimeUnit source,
     const auto source_factor = unit_factor(source);
     const auto target_factor = unit_factor(target);
     if (source_factor == 0 || target_factor == 0) {
-        return cipher::core::unexpected(cipher::core::make_error(
-            cipher::core::ErrorCode::InvalidScale, cipher::core::ErrorDomain::Time,
-            "unknown timestamp unit"));
+        return cipher::core::unexpected(
+            cipher::core::make_error(cipher::core::ErrorCode::InvalidScale,
+                                     cipher::core::ErrorDomain::Time, "unknown timestamp unit"));
     }
     const auto product = static_cast<cipher::core::WideInt>(ticks) * source_factor;
     if (product % target_factor != 0) {

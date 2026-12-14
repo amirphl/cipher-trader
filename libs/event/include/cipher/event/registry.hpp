@@ -1,9 +1,8 @@
 #pragma once
 
-#include <cipher/core/error.hpp>
-
 #include <algorithm>
 #include <array>
+#include <cipher/core/error.hpp>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -32,10 +31,11 @@ struct SchemaDescriptor {
 
 template <std::size_t Capacity>
 class SchemaRegistry {
-public:
+   public:
     cipher::core::Result<void> register_schema(const SchemaDescriptor& descriptor) {
         for (const auto& existing : entries_) {
-            if (existing && existing->id == descriptor.id && existing->version == descriptor.version) {
+            if (existing && existing->id == descriptor.id &&
+                existing->version == descriptor.version) {
                 return cipher::core::unexpected(cipher::core::make_error(
                     cipher::core::ErrorCode::DuplicateId, cipher::core::ErrorDomain::Event,
                     "schema ID/version is already registered"));
@@ -70,8 +70,9 @@ public:
                 "schema identity, version, owner, or encoding is incompatible"));
         }
         for (const auto& required : base.fields) {
-            const auto match = std::find_if(candidate.fields.begin(), candidate.fields.end(),
-                [&](const auto& field) { return field.number == required.number; });
+            const auto match =
+                std::find_if(candidate.fields.begin(), candidate.fields.end(),
+                             [&](const auto& field) { return field.number == required.number; });
             if (match == candidate.fields.end() || match->required != required.required) {
                 return cipher::core::unexpected(cipher::core::make_error(
                     cipher::core::ErrorCode::IncompatibleSchema, cipher::core::ErrorDomain::Event,
@@ -81,7 +82,7 @@ public:
         return {};
     }
 
-private:
+   private:
     std::array<std::optional<SchemaDescriptor>, Capacity> entries_{};
 };
 

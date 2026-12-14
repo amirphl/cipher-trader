@@ -1,11 +1,11 @@
 #include <benchmark/benchmark.h>
+
+#include <array>
 #include <cipher/core/canonical.hpp>
 #include <cipher/core/digest.hpp>
 #include <cipher/numeric/decimal.hpp>
 #include <cipher/rng/philox.hpp>
 #include <cipher/simd/kernels.hpp>
-
-#include <array>
 #include <cstddef>
 #include <vector>
 

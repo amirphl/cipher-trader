@@ -1,6 +1,5 @@
-#include <cipher/core/canonical.hpp>
-
 #include <bit>
+#include <cipher/core/canonical.hpp>
 #include <limits>
 
 namespace cipher::core {
@@ -21,7 +20,7 @@ void CanonicalWriter::bytes(std::span<const std::byte> value) {
 Result<void> CanonicalWriter::text(std::string_view value) {
     if (value.size() > kMaxCanonicalPayload) {
         return cipher::core::unexpected(make_error(ErrorCode::CapacityExceeded, ErrorDomain::Core,
-                                          "canonical text exceeds maximum payload"));
+                                                   "canonical text exceeds maximum payload"));
     }
     u32(static_cast<std::uint32_t>(value.size()));
     output_.insert(output_.end(), reinterpret_cast<const std::byte*>(value.data()),
@@ -38,8 +37,8 @@ void CanonicalWriter::little_endian(UInt value, std::size_t width) {
 
 Result<std::uint8_t> CanonicalReader::u8() {
     if (offset_ >= input_.size()) {
-        return cipher::core::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
-                                          "truncated canonical input"));
+        return cipher::core::unexpected(
+            make_error(ErrorCode::ParseFailed, ErrorDomain::Core, "truncated canonical input"));
     }
     return std::to_integer<std::uint8_t>(input_[offset_++]);
 }
@@ -51,7 +50,7 @@ Result<bool> CanonicalReader::boolean() {
     }
     if (*value > 1) {
         return cipher::core::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
-                                          "canonical boolean must be zero or one"));
+                                                   "canonical boolean must be zero or one"));
     }
     return *value == 1;
 }
@@ -74,8 +73,9 @@ Result<std::span<const std::byte>> CanonicalReader::bytes(std::size_t max_length
     }
     if (*length > max_length || *length > kMaxCanonicalPayload ||
         input_.size() - offset_ < *length) {
-        return cipher::core::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
-                                          "canonical byte length is invalid or truncated"));
+        return cipher::core::unexpected(
+            make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
+                       "canonical byte length is invalid or truncated"));
     }
     const auto result = input_.subspan(offset_, *length);
     offset_ += *length;
@@ -93,13 +93,13 @@ Result<std::string> CanonicalReader::text(std::size_t max_length) {
 template <typename UInt>
 Result<UInt> CanonicalReader::little_endian(std::size_t width) {
     if (input_.size() - offset_ < width) {
-        return cipher::core::unexpected(make_error(ErrorCode::ParseFailed, ErrorDomain::Core,
-                                          "truncated canonical integer"));
+        return cipher::core::unexpected(
+            make_error(ErrorCode::ParseFailed, ErrorDomain::Core, "truncated canonical integer"));
     }
     UInt value = 0;
     for (std::size_t index = 0; index < width; ++index) {
-        value |= static_cast<UInt>(static_cast<UInt>(std::to_integer<unsigned int>(input_[offset_++]))
-                 << (index * 8U));
+        value |= static_cast<UInt>(
+            static_cast<UInt>(std::to_integer<unsigned int>(input_[offset_++])) << (index * 8U));
     }
     return value;
 }

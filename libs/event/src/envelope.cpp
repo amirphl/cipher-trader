@@ -1,6 +1,5 @@
-#include <cipher/event/envelope.hpp>
-
 #include <cipher/core/canonical.hpp>
+#include <cipher/event/envelope.hpp>
 
 namespace cipher::event {
 namespace {

@@ -1,9 +1,8 @@
+#include <gtest/gtest.h>
+
 #include <cipher/rng/philox.hpp>
 #include <cipher/rng/stream.hpp>
 #include <cipher/rng/transform.hpp>
-
-#include <gtest/gtest.h>
-
 #include <cmath>
 #include <limits>
 
@@ -28,8 +27,7 @@ TEST(AddressableStream, IndexedAccessIsIndependentOfCursorScheduling) {
     EXPECT_EQ(cursor.value(), first.at(100).value());
     EXPECT_NE(AddressableStream({42, "experiment", "trial", "other"}).at(0).value(),
               first.at(0).value());
-    EXPECT_EQ(first.at(0x100000000ULL).value(),
-              AddressableStream(key).at(0x100000000ULL).value());
+    EXPECT_EQ(first.at(0x100000000ULL).value(), AddressableStream(key).at(0x100000000ULL).value());
 }
 
 TEST(Transforms, FreezesUniformAndBoxMullerVersionsAndValidatesRange) {

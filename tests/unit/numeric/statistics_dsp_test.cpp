@@ -1,9 +1,8 @@
-#include <cipher/numeric/dsp.hpp>
-#include <cipher/numeric/statistics.hpp>
-
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cipher/numeric/dsp.hpp>
+#include <cipher/numeric/statistics.hpp>
 #include <limits>
 #include <vector>
 

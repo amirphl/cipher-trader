@@ -1,8 +1,6 @@
-#include <cipher/core/config.hpp>
-
-#include <cipher/core/canonical.hpp>
-
 #include <algorithm>
+#include <cipher/core/canonical.hpp>
+#include <cipher/core/config.hpp>
 
 namespace cipher::core {
 
@@ -11,7 +9,7 @@ Result<ConfigSet> ConfigSet::create(std::vector<ConfigField> fields) {
     for (std::size_t index = 1; index < fields.size(); ++index) {
         if (fields[index - 1].key == fields[index].key) {
             return cipher::core::unexpected(make_error(ErrorCode::DuplicateId, ErrorDomain::Config,
-                                              "configuration key is duplicated"));
+                                                       "configuration key is duplicated"));
         }
     }
     return ConfigSet{std::move(fields)};

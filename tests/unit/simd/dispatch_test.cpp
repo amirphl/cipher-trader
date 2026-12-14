@@ -1,8 +1,7 @@
-#include <cipher/simd/dispatch.hpp>
-#include <cipher/simd/kernels.hpp>
-
 #include <gtest/gtest.h>
 
+#include <cipher/simd/dispatch.hpp>
+#include <cipher/simd/kernels.hpp>
 #include <vector>
 
 namespace {

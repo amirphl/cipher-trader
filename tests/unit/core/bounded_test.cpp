@@ -1,8 +1,7 @@
-#include <cipher/core/bounded.hpp>
-
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cipher/core/bounded.hpp>
 #include <cstddef>
 
 namespace {

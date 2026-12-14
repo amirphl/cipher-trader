@@ -1,5 +1,4 @@
 #include <cipher/rng/transform.hpp>
-
 #include <cmath>
 #include <numbers>
 
@@ -27,10 +26,10 @@ std::pair<double, std::uint64_t> uniform_53(std::uint64_t draw) noexcept {
 }
 
 std::array<double, 2> standard_normal(std::array<std::uint32_t, 4> words) noexcept {
-    const auto first = static_cast<std::uint64_t>(words[0]) |
-                       (static_cast<std::uint64_t>(words[1]) << 32U);
-    const auto second = static_cast<std::uint64_t>(words[2]) |
-                        (static_cast<std::uint64_t>(words[3]) << 32U);
+    const auto first =
+        static_cast<std::uint64_t>(words[0]) | (static_cast<std::uint64_t>(words[1]) << 32U);
+    const auto second =
+        static_cast<std::uint64_t>(words[2]) | (static_cast<std::uint64_t>(words[3]) << 32U);
     const auto u1 = (static_cast<double>(first >> 11U) + 0.5) / 9007199254740992.0;
     const auto u2 = uniform_53(second).first;
     const auto radius = std::sqrt(-2.0 * std::log(u1));

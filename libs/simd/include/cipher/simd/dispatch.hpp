@@ -13,12 +13,12 @@ struct CpuFeatures {
 [[nodiscard]] CpuFeatures detect_cpu_features() noexcept;
 
 class DispatchPolicy {
-public:
+   public:
     static DispatchPolicy create(bool force_scalar) noexcept;
     [[nodiscard]] CpuFeatures features() const noexcept { return features_; }
     [[nodiscard]] bool forced_scalar() const noexcept { return forced_scalar_; }
 
-private:
+   private:
     DispatchPolicy(CpuFeatures features, bool forced_scalar) noexcept
         : features_(features), forced_scalar_(forced_scalar) {}
     CpuFeatures features_;
