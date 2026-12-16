@@ -6,17 +6,17 @@ Quick reference for every Markdown document in this repository, grouped by direc
 
 ## Root
 
-- [README.md](README.md) — Entry point for the C++23 rewrite planning set; defines the document authorities (`plan.md`, `extra.md`, `third-party.md`) and the role of the pinned Jesse reference checkout.
-- [plan.md](plan.md) — Base architectural authority: the "Jesse Next" objective to preserve Jesse's behavior/UX as a multi-asset C++23 quantitative research and execution platform.
+- [README.md](README.md) — Entry point for the Rust edition 2024 rewrite planning set; defines the document authorities (`plan.md`, `extra.md`, `third-party.md`) and the role of the pinned Jesse reference checkout.
+- [plan.md](plan.md) — Base architectural authority: the "Jesse Next" objective to preserve Jesse's behavior/UX as a multi-asset Rust edition 2024 quantitative research and execution platform.
 - [extra.md](extra.md) — Quantitative-platform requirements addendum; refines `plan.md` with professional quant/trader features (P0/P1/P2 priorities).
-- [third-party.md](third-party.md) — Dependency authority: classifies each Python dependency as Native, Stdlib/Internal, Hybrid, or Remove for the C++23 rewrite.
+- [third-party.md](third-party.md) — Dependency authority: maps Python dependencies to Rust crates, internal implementations, isolated compatibility services, or removal.
 
 ## architecture/ — system architecture plans
 
-- [architecture/system.md](architecture/system.md) — Mission and top-level architecture: C++23 modular monolith with deterministic canonical and accelerated research engines surrounded by ports/adapters.
+- [architecture/system.md](architecture/system.md) — Mission and top-level architecture: Rust edition 2024 modular monolith with deterministic canonical and accelerated research engines surrounded by ports/adapters.
 - [architecture/trading-semantics.md](architecture/trading-semantics.md) — Relationship between the normative `docs/spec` specifications and runtime implementations; two engines, one observable model.
 - [architecture/terminology.md](architecture/terminology.md) — Canonical domain glossary: asset, instrument, venue, execution mechanism, account, portfolio, ledger.
-- [architecture/boundaries.md](architecture/boundaries.md) — Enforceable module boundaries via CMake targets and public headers; dependency layering and cycle prohibition.
+- [architecture/boundaries.md](architecture/boundaries.md) — Enforceable module boundaries via Cargo targets and public Rust module surfaces; dependency layering and cycle prohibition.
 - [architecture/data-ownership.md](architecture/data-ownership.md) — Ownership and concurrency model: single-writer session objects, immutable snapshots, worker-owned sockets/buffers.
 - [architecture/events-and-determinism.md](architecture/events-and-determinism.md) — Event contract: typed immutable facts vs commands/intents, timestamps, determinism requirements.
 - [architecture/quality-attributes.md](architecture/quality-attributes.md) — Cross-cutting quality budgets: correctness, determinism, durability, observability, security.
@@ -62,7 +62,7 @@ Quick reference for every Markdown document in this repository, grouped by direc
 - [docs/adr/0003-watermark-boundaries.md](docs/adr/0003-watermark-boundaries.md) — ADR-0003: watermark-driven atomic availability boundaries for multi-instrument callbacks.
 - [docs/adr/0004-allocation-and-netting.md](docs/adr/0004-allocation-and-netting.md) — ADR-0004: central allocation, netting, and reservation authority across portfolio strategies.
 - [docs/adr/0005-measured-deterministic-scaling.md](docs/adr/0005-measured-deterministic-scaling.md) — ADR-0005: scale across sessions/workers first; measure single-writer capacity before internal concurrency.
-- [docs/superpowers/plans/2026-12-12-executable-oracle-native-foundation.md](docs/superpowers/plans/2026-12-12-executable-oracle-native-foundation.md) — Implementation plan for IP-00/IP-01: reproducible `TestOnClosePosition` oracle fixture plus native CMake/Conan/CLI foundation.
+- [docs/adr/0006-rust-native-implementation.md](docs/adr/0006-rust-native-implementation.md) — ADR-0006: Rust edition 2024, pinned Cargo workspace, compatibility boundaries, and replacement quality gates.
 
 ## delivery/ — delivery, CI, and governance plans
 
@@ -71,23 +71,25 @@ Quick reference for every Markdown document in this repository, grouped by direc
 - [delivery/first-vertical-slice.md](delivery/first-vertical-slice.md) — First canonical vertical slice plan: tiny strategy through deterministic engine, exact OMS/ledger, simulated venue, recovery.
 - [delivery/migration.md](delivery/migration.md) — Program-level 16-phase migration plan cross-referenced to implementation units.
 - [delivery/extra-roadmap.md](delivery/extra-roadmap.md) — P0/P1/P2 roadmap for the `extra.md` quantitative-platform requirements.
-- [delivery/build-and-developer-experience.md](delivery/build-and-developer-experience.md) — Documented build workflows (Arch/Ubuntu/macOS, CMake, Conan 2, presets) and compiler gates.
+- [delivery/build-and-developer-experience.md](delivery/build-and-developer-experience.md) — Rust toolchain, Cargo build/test, formatting, Clippy, coverage, benchmark, fuzz, and consumer workflows.
 - [delivery/ci.md](delivery/ci.md) — Continuous integration plan: platform matrix, job inventory, PR gates.
 - [delivery/performance-ci.md](delivery/performance-ci.md) — Benchmark baselines and performance-regression CI policy with waiver rules.
-- [delivery/dependencies.md](delivery/dependencies.md) — Dependency management policy: Conan 2 lockfiles, approved role mapping, CVE/license handling.
+- [delivery/dependencies.md](delivery/dependencies.md) — Dependency management policy: Cargo lockfiles, approved role mapping, CVE/license handling.
 - [delivery/release.md](delivery/release.md) — Release engineering: versioned binaries/packages, reproducible signed artifacts, SBOM, rollback.
 - [delivery/licensing-and-sbom.md](delivery/licensing-and-sbom.md) — License preservation (MIT), NOTICE/THIRD_PARTY_LICENSES, SBOM obligations.
 - [delivery/supply-chain-security.md](delivery/supply-chain-security.md) — Pinned dependency graphs, vulnerability/provenance scanning, signed artifacts and plugins.
 - [delivery/governance.md](delivery/governance.md) — Repository/ADR governance: required ADRs, architecture checks, change rules.
-- [delivery/evidence/ip-00-ip-01.md](delivery/evidence/ip-00-ip-01.md) — Evidence log for implementation units IP-00/IP-01 with current status.
+- [delivery/evidence/ip-00-ip-01.md](delivery/evidence/ip-00-ip-01.md) — Historical C++ evidence for IP-00/IP-01.
+- [delivery/evidence/ip-02.md](delivery/evidence/ip-02.md) — Historical C++ evidence for the exact foundation libraries.
+- [delivery/evidence/rust-migration.md](delivery/evidence/rust-migration.md) — Current Rust migration implementation, local verification, oracle corrections, and open external gates.
 
 ## apps/ — application plans (thin composition roots)
 
 - [apps/README.md](apps/README.md) — Application overview and responsibility/forbidden-responsibility table.
-- [apps/cipher.md](apps/cipher.md) — `cipher` user CLI plan (CLI11): diagnostics, config validation, scaffolding, import/export.
+- [apps/cipher.md](apps/cipher.md) — `cipher` user CLI plan (clap): diagnostics, config validation, scaffolding, import/export.
 - [apps/traderd.md](apps/traderd.md) — `traderd` real-time session host for live/paper/shadow trading composition.
 - [apps/researchd.md](apps/researchd.md) — `researchd` research job coordinator and worker supervision plan.
-- [apps/apid.md](apps/apid.md) — `apid` control-plane REST/WebSocket API server plan (Drogon).
+- [apps/apid.md](apps/apid.md) — `apid` control-plane REST/WebSocket API server plan (Axum).
 - [apps/workerd.md](apps/workerd.md) — `workerd` isolated execution host for backtests, optimization trials, metrics.
 - [apps/recorderd.md](apps/recorderd.md) — `recorderd` optional append-only market/account event recorder process.
 - [apps/dashboard.md](apps/dashboard.md) — Dashboard and research/operations frontend plan over `apid` contracts.
@@ -125,7 +127,7 @@ Each `<lib>.md` defines the library's responsibility and contract; sibling files
 - [libs/latency.md](libs/latency.md) — `latency`: composable latency models (zero/constant/empirical/recorded replay).
 - [libs/transaction-cost.md](libs/transaction-cost.md) — `transaction_cost`: cost engine and itemized cost ledger. Submodules: [models-and-ledger](libs/transaction-cost/models-and-ledger.md), [analysis-and-feedback](libs/transaction-cost/analysis-and-feedback.md).
 - [libs/strategy.md](libs/strategy.md) — `strategy`: Strategy SDK, SimpleStrategy facade, contexts, lifecycle. Submodules: [advanced-api](libs/strategy/advanced-api.md), [simple-strategy](libs/strategy/simple-strategy.md), [context-and-scopes](libs/strategy/context-and-scopes.md), [portfolio-strategies](libs/strategy/portfolio-strategies.md), [runtime-modes](libs/strategy/runtime-modes.md), [state-and-reload](libs/strategy/state-and-reload.md), [parameters-annotations-ml](libs/strategy/parameters-annotations-ml.md), [watchdog](libs/strategy/watchdog.md).
-- [libs/indicators.md](libs/indicators.md) — `indicators`: port of Jesse's 174-indicator surface to C++23. Submodules: [catalog](libs/indicators/catalog.md), [kernels-and-api](libs/indicators/kernels-and-api.md), [parity](libs/indicators/parity.md).
+- [libs/indicators.md](libs/indicators.md) — `indicators`: port of Jesse's 174-indicator surface to Rust edition 2024. Submodules: [catalog](libs/indicators/catalog.md), [kernels-and-api](libs/indicators/kernels-and-api.md), [parity](libs/indicators/parity.md).
 - [libs/feature.md](libs/feature.md) — `feature`: typed feature-computation graph shared by strategies/ML/reports. Submodules: [graph-and-cache](libs/feature/graph-and-cache.md), [pipeline](libs/feature/pipeline.md).
 - [libs/analytics.md](libs/analytics.md) — `analytics`: trade records, equity/performance metrics, report DTOs, charts. Submodules: [metrics](libs/analytics/metrics.md), [trades-reports-charts](libs/analytics/trades-reports-charts.md), [options](libs/analytics/options.md).
 - [libs/statistics.md](libs/statistics.md) — `statistics`: defensible research validation (bootstrap, deflated Sharpe, walk-forward). Submodules: [temporal-splits](libs/statistics/temporal-splits.md), [validation-methods](libs/statistics/validation-methods.md).
@@ -137,7 +139,7 @@ Each `<lib>.md` defines the library's responsibility and contract; sibling files
 - [libs/dataset.md](libs/dataset.md) — `dataset`: immutable dataset identity, catalogs, version lineage, queries. Submodules: [catalog-and-lineage](libs/dataset/catalog-and-lineage.md), [derived-data](libs/dataset/derived-data.md), [query](libs/dataset/query.md).
 - [libs/storage.md](libs/storage.md) — `storage`: persistence ports (PostgreSQL, Parquet, DuckDB, object store). Submodules: [postgresql](libs/storage/postgresql.md), [parquet-arrow-duckdb](libs/storage/parquet-arrow-duckdb.md), [continuous-ingestion-and-compaction](libs/storage/continuous-ingestion-and-compaction.md), [journal-and-snapshots](libs/storage/journal-and-snapshots.md), [migrations-retention-export](libs/storage/migrations-retention-export.md).
 - [libs/alternative-data.md](libs/alternative-data.md) — `alternative_data`: point-in-time fundamentals/macro/news/sentiment/on-chain facts.
-- [libs/transport.md](libs/transport.md) — `transport`: async delivery primitives (Asio, TLS, pools, backpressure). Submodules: [io-http-websocket](libs/transport/io-http-websocket.md), [fix](libs/transport/fix.md), [message-transport](libs/transport/message-transport.md), [rate-limit-and-reconnect](libs/transport/rate-limit-and-reconnect.md), [backpressure](libs/transport/backpressure.md).
+- [libs/transport.md](libs/transport.md) — `transport`: async delivery primitives (Tokio, TLS, pools, backpressure). Submodules: [io-http-websocket](libs/transport/io-http-websocket.md), [fix](libs/transport/fix.md), [message-transport](libs/transport/message-transport.md), [rate-limit-and-reconnect](libs/transport/rate-limit-and-reconnect.md), [backpressure](libs/transport/backpressure.md).
 - [libs/protocols.md](libs/protocols.md) — `protocols`: protocol framing/codecs (HTTP, WS, FIX, SBE, Protobuf, EVM RPC). Submodules: [http-websocket](libs/protocols/http-websocket.md), [fix](libs/protocols/fix.md), [binary-and-control](libs/protocols/binary-and-control.md), [evm-rpc](libs/protocols/evm-rpc.md).
 - [libs/api.md](libs/api.md) — `api`: versioned transport-neutral DTOs, commands/queries. Submodules: [contracts](libs/api/contracts.md), [sessions-and-jobs](libs/api/sessions-and-jobs.md), [websocket-and-legacy](libs/api/websocket-and-legacy.md).
 - [libs/auth.md](libs/auth.md) — `auth`: secret providers, credentials, identities, authorization. Submodules: [secrets-and-signers](libs/auth/secrets-and-signers.md), [control-plane-identity](libs/auth/control-plane-identity.md).
@@ -193,9 +195,9 @@ Each `<lib>.md` defines the library's responsibility and contract; sibling files
 ## tests/ — test architecture plans
 
 - [tests/README.md](tests/README.md) — Test architecture overview: unit/integration/parity/property/fuzz/recovery tiers.
-- [tests/unit.md](tests/unit.md) — Unit test package plan (GoogleTest, colocated per library).
+- [tests/unit.md](tests/unit.md) — Unit test package plan (Rust built-in tests, colocated per library).
 - [tests/integration.md](tests/integration.md) — Integration test plan across real boundaries (PostgreSQL, protocols, plugins).
-- [tests/parity.md](tests/parity.md) — Python-vs-C++ behavioral parity golden corpus plan.
+- [tests/parity.md](tests/parity.md) — Python-vs-Rust behavioral parity golden corpus plan.
 - [tests/mode-parity.md](tests/mode-parity.md) — Cross-mode parity: canonical/accelerated/paper/shadow/live-record replay.
 - [tests/property.md](tests/property.md) — Property/invariant test plan (order transitions, ledger balance, quantity conservation).
 - [tests/state-machine-models.md](tests/state-machine-models.md) — Normative transition tables generating model-based tests.
@@ -204,18 +206,17 @@ Each `<lib>.md` defines the library's responsibility and contract; sibling files
 - [tests/scenario-risk-and-model-governance.md](tests/scenario-risk-and-model-governance.md) — Ex-ante risk model and model-governance validation tests.
 - [tests/portfolio-and-execution.md](tests/portfolio-and-execution.md) — Portfolio construction, netting, and execution-algorithm test plan.
 - [tests/recovery-chaos.md](tests/recovery-chaos.md) — Recovery/chaos injection tests (crashes, faults, failover).
-- [tests/fuzz-security.md](tests/fuzz-security.md) — libFuzzer targets for protocols, parsers, deserializers, plugin ABI.
+- [tests/fuzz-security.md](tests/fuzz-security.md) — cargo-fuzz/libFuzzer targets for protocols, parsers, deserializers, plugin ABI.
 - [tests/frontend-and-operator-workflows.md](tests/frontend-and-operator-workflows.md) — Frontend/API contract and browser workflow tests.
 - [tests/end-to-end.md](tests/end-to-end.md) — End-to-end user-workflow tests over packaged apps and sidecars.
 - [tests/fixtures.md](tests/fixtures.md) — Fixture/golden-data management: manifests, checksums, lineage.
 
-## tools/, cmake/, benchmarks/
+## tools/ and benchmarks/
 
 - [tools/PLAN.md](tools/PLAN.md) — Developer/migration tools inventory (validation, inspection, fixture extraction, migration).
 - [tools/batch-cli.md](tools/batch-cli.md) — Noninteractive batch CLI contracts with versioned machine output.
 - [tools/profiling.md](tools/profiling.md) — Profiling tool workflows (Tracy, perf, BPF, FlameGraph) with safety limits.
-- [cmake/PLAN.md](cmake/PLAN.md) — CMake package plan: targets, presets, sanitizers, Conan integration.
-- [benchmarks/PLAN.md](benchmarks/PLAN.md) — Benchmark harness plan (Google Benchmark + application harness) and evidence requirements.
+- [benchmarks/PLAN.md](benchmarks/PLAN.md) — Benchmark harness plan (Criterion + application harness) and evidence requirements.
 
 ## .superpowers/ — SDD session records (planning snapshot)
 
@@ -226,4 +227,4 @@ Each `<lib>.md` defines the library's responsibility and contract; sibling files
 
 ## Excluded from this index
 
-- `build/dev/_deps/cli11-src/**/*.md` — Vendored CLI11 dependency documentation (upstream README, changelog, gitbook chapters, Doxygen pages); not project documentation.
+- `build/`, `target/`, and nested generated dependency directories — Generated artifacts and third-party documentation are not project documents.
