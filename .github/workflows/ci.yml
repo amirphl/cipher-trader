@@ -13,131 +13,102 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-24.04, cc: gcc-14, cxx: g++-14, profile: linux-gcc14}
-          - {os: ubuntu-24.04, cc: clang-18, cxx: clang++-18, profile: linux-clang18}
-          - {os: macos-15, cc: clang, cxx: clang++, profile: macos-arm64}
+        os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
-    env:
-      CC: ${{ matrix.cc }}
-      CXX: ${{ matrix.cxx }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Install compiler prerequisites
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build gcc-14 g++-14 clang-18 libc++-18-dev libc++abi-18-dev
-      - name: Install macOS build prerequisites
-        if: runner.os == 'macOS'
-        run: brew install ninja
-      - name: Install locked dependency manager
-        run: pipx install conan==2.30.0
-      - name: Install locked dependencies
-        run: conan install . --profile:host conan/profiles/${{ matrix.profile }} --profile:build conan/profiles/${{ matrix.profile }} --lockfile conan.lock --build missing --output-folder build/conan/dev
-      - name: Dependency graph
-        run: conan graph info . --profile:host conan/profiles/${{ matrix.profile }} --profile:build conan/profiles/${{ matrix.profile }} --lockfile conan.lock --format=json > build/conan-graph.json
-      - name: Dependency evidence
-        run: python3 tools/dependency_evidence.py --graph build/conan-graph.json --compiler "${{ matrix.cc }} (locked)" --output-dir build/evidence
-      - name: Configure
-        run: cmake --preset dev -DCMAKE_BUILD_TYPE=Release
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy && rustup default 1.100.0
+      - name: Fetch locked dependencies
+        run: cargo fetch --locked
       - name: Build
-        run: cmake --build --preset dev
-      - name: Native and install-tree tests
-        run: ctest --preset dev --output-on-failure --output-junit build/test-results.xml
-      - name: Install-tree consumer gate
-        run: ctest --preset dev -R install_consumer --output-on-failure
+        run: cargo build --workspace --locked
+      - name: Rust tests
+        run: cargo test --workspace --locked
+      - name: External Cargo consumer gate
+        run: cargo run --manifest-path tests/consumer/Cargo.toml --locked
       - name: Tooling tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Doctor machine contract
-        run: ./build/dev/apps/cipher/cipher doctor --output json > build/doctor.json
+        run: mkdir -p build && ./target/debug/cipher doctor --output json > build/doctor.json
       - name: Bootstrap diagnostics
         run: ./tools/bootstrap.sh --check-only
+      - name: Dependency graph
+        run: cargo metadata --format-version 1 --locked > build/cargo-graph.json
+      - name: Dependency evidence
+        run: python3 tools/dependency_evidence.py --graph build/cargo-graph.json --toolchain "$(rustc --version)" --output-dir build/evidence
       - name: Upload native evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: native-${{ matrix.os }}-${{ matrix.cc }}
+          name: native-${{ matrix.os }}
           if-no-files-found: error
-          path: |
-            build/test-results.xml
-            build/doctor.json
+          path: build/doctor.json
       - name: Upload dependency evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: dependency-evidence-${{ matrix.os }}-${{ matrix.cc }}
+          name: dependency-evidence-${{ matrix.os }}
           if-no-files-found: error
           path: build/evidence/dependency-graph.json
       - name: Upload SBOM
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: sbom-${{ matrix.os }}-${{ matrix.cc }}
+          name: sbom-${{ matrix.os }}
           if-no-files-found: error
           path: build/evidence/sbom.cyclonedx.json
       - name: Upload licenses
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: licenses-${{ matrix.os }}-${{ matrix.cc }}
+          name: licenses-${{ matrix.os }}
           if-no-files-found: error
           path: build/evidence/licenses.json
       - name: Upload provenance
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: provenance-${{ matrix.os }}-${{ matrix.cc }}
+          name: provenance-${{ matrix.os }}
           if-no-files-found: error
           path: build/evidence/provenance.json
 
   quality:
     runs-on: ubuntu-24.04
-    env:
-      CC: clang-18
-      CXX: clang++-18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 clang-format-18 clang-tidy-18 llvm-18 libc++-18-dev libc++abi-18-dev
-      - run: pipx install conan==2.30.0
-      - run: conan install . --profile:host conan/profiles/linux-clang18 --profile:build conan/profiles/linux-clang18 --lockfile conan.lock --build missing --output-folder build/conan/asan
-      - run: cmake --preset asan -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build --preset asan
-      - run: ctest --preset asan --output-on-failure
-      - run: clang-format-18 --dry-run --Werror $(git ls-files '*.cpp' '*.hpp')
-      - run: clang-tidy-18 -p build/asan $(git ls-files 'apps/**/*.cpp' 'libs/**/*.cpp')
-      - name: Upload sanitizer logs
+      - run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy && rustup default 1.100.0
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo fmt --manifest-path fuzz/Cargo.toml --check && cargo clippy --manifest-path fuzz/Cargo.toml --all-targets --locked -- -D warnings
+      - run: cargo fmt --manifest-path tests/consumer/Cargo.toml --check && cargo clippy --manifest-path tests/consumer/Cargo.toml --all-targets --locked -- -D warnings
+      - run: cargo install cargo-llvm-cov --version 0.9.4 --locked
+      - run: mkdir -p build && cargo llvm-cov --workspace --locked --lcov --output-path build/lcov.info
+      - run: rustup toolchain install nightly-2026-12-01 --profile minimal --component rust-src
+      - name: AddressSanitizer tests
+        run: RUSTFLAGS="-Zsanitizer=address" cargo +nightly-2026-12-01 test --workspace --target x86_64-unknown-linux-gnu --locked
+      - name: Upload quality evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: sanitizer-evidence
-          if-no-files-found: warn
-          path: build/asan/Testing/Temporary/LastTest.log
+          name: quality-evidence
+          if-no-files-found: error
+          path: build/lcov.info
 
   benchmark:
     runs-on: ubuntu-24.04
-    env:
-      CC: gcc-14
-      CXX: g++-14
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-14 g++-14
-      - run: pipx install conan==2.30.0
-      - run: conan install . --profile:host conan/profiles/linux-gcc14 --profile:build conan/profiles/linux-gcc14 --lockfile conan.lock --build missing --output-folder build/conan/benchmark
-      - run: cmake --preset benchmark
-      - run: cmake --build --preset benchmark
-      - run: ./build/benchmark/tests/benchmarks/cipher_benchmarks --benchmark_format=json --benchmark_out=build/benchmark-results.json
+      - run: rustup toolchain install 1.100.0 --profile minimal && rustup default 1.100.0
+      - run: cargo bench -p cipher-benchmarks --bench foundation --locked -- --test
       - name: Upload benchmark smoke
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: benchmark-smoke
           if-no-files-found: error
-          path: build/benchmark-results.json
+          path: target/criterion
 
   fuzz-smoke:
     runs-on: ubuntu-24.04
-    env:
-      CC: clang-18
-      CXX: clang++-18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang-18 llvm-18 libc++-18-dev libc++abi-18-dev
-      - run: pipx install conan==2.30.0
-      - run: conan install . --profile:host conan/profiles/linux-clang18 --profile:build conan/profiles/linux-clang18 --lockfile conan.lock --build missing --output-folder build/conan/fuzz
-      - run: cmake --preset fuzz -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build --preset fuzz
-      - run: ctest --preset fuzz --output-on-failure
+      - run: rustup toolchain install 1.100.0 --profile minimal && rustup default 1.100.0
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      - run: rustup toolchain install nightly-2026-12-01 --profile minimal --component rust-src && rustup override set nightly-2026-12-01
+      - run: CARGO_BUILD_LOCKED=true cargo fuzz run id -- -runs=100
+      - run: CARGO_BUILD_LOCKED=true cargo fuzz run decimal -- -runs=100
+      - run: CARGO_BUILD_LOCKED=true cargo fuzz run timestamp -- -runs=100
