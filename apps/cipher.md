@@ -6,7 +6,7 @@ Provide the user-facing command line for version/help, local environment diagnos
 
 ## Design
 
-CLI11 owns parsing and help generation. Each command builds a typed request and invokes an application service or authenticated API client; commands do not call domain internals or repositories directly. Interactive output is human-readable, while a stable machine-readable mode exposes versioned results and exit codes. Secret values are accepted through safe references or protected prompts and are always redacted.
+clap owns parsing and help generation. Each command builds a typed request and invokes an application service or authenticated API client; commands do not call domain internals or repositories directly. Interactive output is human-readable, while a stable machine-readable mode exposes versioned results and exit codes. Secret values are accepted through safe references or protected prompts and are always redacted.
 
 The `cipher run` experience remains familiar: validate the current project, report versions, run explicitly requested migrations, start or connect to `apid`, and print the dashboard address. Unlike the legacy startup, it does not silently install packages, mutate the operating system, start Python inside the trading process, or bind publicly by default.
 
@@ -25,7 +25,7 @@ The batch surface includes `data import/validate/query`, `backtest run`, `optimi
 
 ## Dependencies and boundaries
 
-Depend on `libs/api`, `libs/core`, `libs/auth`, and CLI-specific formatting; communicate with services over authenticated local IPC/HTTP. The CLI may load no venue plugin and may never possess a DEX private key. `p-ranav/tabulate` is optional for rich console tables.
+Depend on `libs/api`, `libs/core`, `libs/auth`, and CLI-specific formatting; communicate with services over authenticated local IPC/HTTP. The CLI may load no venue plugin and may never possess a DEX private key. `comfy-table` is optional for rich console tables.
 
 ## Migration and verification
 
