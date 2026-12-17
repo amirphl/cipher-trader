@@ -6,7 +6,7 @@ Serve versioned REST and WebSocket APIs, authenticate users, manage configuratio
 
 ## API composition
 
-Drogon hosts request routing, middleware, REST responses, server WebSockets, file streaming, and static assets. Controllers translate DTOs to application commands/queries. They use typed services and repositories rather than domain mutation. Version 1 preserves selected Jesse contracts; version 2 exposes clean resource-oriented contracts.
+Axum hosts request routing, middleware, REST responses, server WebSockets, file streaming, and static assets. Controllers translate DTOs to application commands/queries. They use typed services and repositories rather than domain mutation. Version 1 preserves selected Jesse contracts; version 2 exposes clean resource-oriented contracts.
 
 Resource families cover auth, system health/info, configuration, strategies, plugins, instruments/catalogs, credentials, data sets/alternative data/imports/compaction/restore, backtests, optimizations, Monte Carlo, significance tests, portfolio targets/allocation/netting, execution algorithms/TCA, scenario risk, model governance/drift, live/paper/shadow sessions, reconciliation/failover, orders, fills, trades, positions, ledgers, risk, charts, logs, templates, tabs, models, downloads, notifications, frontend workspaces and guarded test administration.
 
