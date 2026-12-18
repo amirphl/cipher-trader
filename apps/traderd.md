@@ -16,7 +16,7 @@ Paper mode consumes live data but uses simulation. Shadow consumes live market/p
 
 ## Dependencies and exclusions
 
-The executable may link selected adapters and outer infrastructure, but the dashboard, Drogon controllers, research schedulers, Python interpreter, and training frameworks are excluded. Local control uses authenticated IPC or a minimal service endpoint with mTLS/token policy.
+The executable may link selected adapters and outer infrastructure, but the dashboard, Axum controllers, research schedulers, Python interpreter, and training frameworks are excluded. Local control uses authenticated IPC or a minimal service endpoint with mTLS/token policy.
 
 ## Verification
 
