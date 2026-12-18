@@ -22,11 +22,11 @@ The primary surfaces are strategy lifecycle/SDK, plugin ABI, research behavior, 
 
 ## Legacy adapter
 
-`libs/api` provides an isolated version-1 translation layer that maps current dashboard shapes to new typed commands and responses. `SimpleStrategy` provides the familiar Jesse strategy facade over the new strategy context and OMS. Python research users may call the C++ shared library through pybind11 during transition. None of these adapters may reintroduce global state or float accounting.
+`libs/api` provides an isolated version-1 translation layer that maps current dashboard shapes to new typed commands and responses. `SimpleStrategy` provides the familiar Jesse strategy facade over the new strategy context and OMS. Python research users may call the Rust shared library through PyO3 during transition. None of these adapters may reintroduce global state or float accounting.
 
 ## Cutover
 
-Run Python and C++ in differential backtest, paper, and shadow modes. Promote a feature only after fixture parity, recovery tests, performance budgets, operator documentation, and rollback are ready. Live cutover begins with one venue and small isolated accounts. The Python system remains a rollback path until reconciliation and accounting evidence is stable.
+Run Python and Rust in differential backtest, paper, and shadow modes. Promote a feature only after fixture parity, recovery tests, performance budgets, operator documentation, and rollback are ready. Live cutover begins with one venue and small isolated accounts. The Python system remains a rollback path until reconciliation and accounting evidence is stable.
 
 ## Completion criteria
 
