@@ -2,7 +2,7 @@
 
 ## Objective
 
-Make architecture enforceable through separate CMake targets and narrow public headers. Folder layout alone is insufficient. Cycles are build failures, and infrastructure types may not leak into domain APIs.
+Make architecture enforceable through separate Cargo targets and narrow public Rust module surfaces. Folder layout alone is insufficient. Cycles are build failures, and infrastructure types may not leak into domain APIs.
 
 ## Dependency layers
 
@@ -37,9 +37,9 @@ Adapters validate external data before constructing immutable normalized message
 ## Enforcement plan
 
 - Maintain a declared target dependency matrix and compare it with generated build graphs in CI.
-- Give each library a public include tree, private implementation tree, unit tests and one target owner.
+- Give each library a deliberate `src/lib.rs` public surface, private implementation modules, colocated tests, and one package owner.
 - Ban broad `utils`, `helpers`, `common` and `misc` modules; reusable operations belong to named domains.
-- Run include/dependency audits after the initial port stabilizes.
+- Run Cargo dependency and public-API audits after the initial port stabilizes.
 - Review every third-party package against `third-party.md`, license/security policy and hot-path/determinism impact.
 
 ## Completion criteria
