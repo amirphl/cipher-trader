@@ -2,7 +2,7 @@
 
 ## Mission
 
-Build a C++23 modular monolith centered on formally specified trading semantics, implemented by a deterministic canonical event engine and a semantically equivalent accelerated research engine. Ports/adapters and optional process separation surround the kernel. The platform preserves Jesse's useful strategy ergonomics and observable behavior while becoming tick-first, multi-asset, multi-currency, reproducible, recoverable, empirically calibrated and safe to extend.
+Build a Rust edition 2024 modular monolith centered on formally specified trading semantics, implemented by a deterministic canonical event engine and a semantically equivalent accelerated research engine. Ports/adapters and optional process separation surround the kernel. The platform preserves Jesse's useful strategy ergonomics and observable behavior while becoming tick-first, multi-asset, multi-currency, reproducible, recoverable, empirically calibrated and safe to extend.
 
 Implementation begins canonical-first with the exact vertical slice in `delivery/first-vertical-slice.md` and an early real-feed/paper/shadow venue path. `architecture/implementation-gap-matrix.md` tracks all professional-platform additions and their evidence.
 
