@@ -14,7 +14,7 @@ Default binding is localhost. Remote operation requires TLS, authentication, rat
 
 ## Plugin and strategy security
 
-Plugin manifests declare permissions and capabilities. ABI validation checks independent contract version and structure sizes before any callback. Production policy can require signature verification against trusted/non-revoked signers before loading; unsigned development use is explicit. Model, routing, calibration and scenario artifacts follow equivalent signed provenance, approval, activation and rollback policy through `model_governance` or their owning module. Third-party strategy execution is not assumed safe merely because it is C++; untrusted strategies run in constrained workers. Live strategy plugins require provenance and operator enablement.
+Plugin manifests declare permissions and capabilities. ABI validation checks independent contract version and structure sizes before any callback. Production policy can require signature verification against trusted/non-revoked signers before loading; unsigned development use is explicit. Model, routing, calibration and scenario artifacts follow equivalent signed provenance, approval, activation and rollback policy through `model_governance` or their owning module. Third-party strategy execution is not assumed safe merely because it is Rust; untrusted strategies run in constrained workers. Live strategy plugins require provenance and operator enablement.
 
 ## Input and supply-chain security
 
@@ -22,4 +22,4 @@ All parsers enforce size, depth, count, numeric, timestamp and UTF-8 constraints
 
 ## Verification
 
-ASan, UBSan, TSan, static analysis, compiler hardening, and libFuzzer are release inputs. Fuzz targets include JSON, WebSocket, FIX, event/journal, snapshot, CSV, symbol catalogs, and DEX RPC/transaction parsing. Threat models and secret-redaction tests gate every new adapter and credential type.
+ASan, TSan, and Miri, static analysis, compiler hardening, and cargo-fuzz/libFuzzer are release inputs. Fuzz targets include JSON, WebSocket, FIX, event/journal, snapshot, CSV, symbol catalogs, and DEX RPC/transaction parsing. Threat models and secret-redaction tests gate every new adapter and credential type.
