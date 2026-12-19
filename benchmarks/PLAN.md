@@ -2,7 +2,7 @@
 
 ## Harness and evidence
 
-Google Benchmark covers microkernels; an application harness covers end-to-end sessions, capacity, interference and memory. Establish baselines before optimization and preserve exact/analytical correctness fingerprints in every run. Numeric objectives follow `architecture/performance-objectives.md` and are recorded by profile and named reference hardware.
+Criterion covers microkernels; an application harness covers end-to-end sessions, capacity, interference and memory. Establish baselines before optimization and preserve exact/analytical correctness fingerprints in every run. Numeric objectives follow `architecture/performance-objectives.md` and are recorded by profile and named reference hardware.
 
 Every result includes build/compiler/flags, dependency and model versions, OS/kernel, CPU/topology/NUMA, memory, NIC where applicable, dataset and calibration, durability/execution profile, CPU dispatch, worker/shard count, warmup/repetitions, raw samples and statistical noise. A speed result without its correctness fingerprint is invalid.
 
