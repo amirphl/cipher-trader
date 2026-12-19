@@ -68,7 +68,7 @@ This matrix expands `source-coverage.md` so every named Jesse subsystem has a de
 | research candles/import APIs | research facade over marketdata/storage/import jobs |
 | research ML and Strategy ML methods | research ML contracts, strategy feature/inference services, trainer sidecar |
 | metrics | analytics metrics and numeric kernels |
-| charts, live chart service, report | analytics report/chart observations, API queries, optional frontend/Matplot++ rendering |
+| charts, live chart service, report | analytics report/chart observations, API queries, optional frontend/plotters rendering |
 | table/progressbar | CLI/application presentation only |
 | multiprocessing/process manager | `researchd` supervision and worker protocol; `traderd` session supervision |
 
