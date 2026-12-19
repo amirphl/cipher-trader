@@ -21,10 +21,10 @@ Phase numbers follow `delivery/migration.md`. Ordered implementation units and g
 
 | Package | First phase | Required lower-level packages |
 | --- | ---: | --- |
-| `libs/core` | 1 | C++23 only; foundational values/config/memory policy |
-| `libs/time` | 1 | core; date/tz implementation hidden |
-| `libs/numeric` | 1 | core; selective Eigen/xtensor/Boost.Math |
-| `libs/simd` | 1/8 | core; optional Highway private implementation |
+| `libs/core` | 1 | Rust edition 2024 only; foundational values/config/memory policy |
+| `libs/time` | 1 | core; `chrono`/`chrono-tz` implementation hidden |
+| `libs/numeric` | 1 | core; selective nalgebra/ndarray/statrs |
+| `libs/simd` | 1/8 | optional reviewed portable SIMD crate or scoped architecture intrinsics |
 | `libs/rng` | 1 | core; evaluated counter-based generator |
 | `libs/reference_data` | 2 | core, time, numeric exact types |
 | `libs/instruments` | 2 | core, time, reference_data views |
@@ -62,11 +62,11 @@ Phase numbers follow `delivery/migration.md`. Ordered implementation units and g
 | `libs/research` | 7/9 | engine, strategy, simulation, analytics, dataset/worker ports |
 | `libs/journal` | 4/7 | core, event/watermark schemas; storage byte ports |
 | `libs/replay` | 7/11 | journal, engine, strategy/algorithm/allocation snapshots and plugin ports |
-| `libs/storage` | 4/7 | repository implementations; libpqxx, Arrow/Parquet, DuckDB C API and reviewed object-store ports |
+| `libs/storage` | 4/7 | repository implementations; sqlx, Arrow/Parquet, DuckDB Rust bindings and reviewed object-store ports |
 | `libs/protocols` | 7/10/11 | core; optional protocol-specific private dependencies |
-| `libs/transport` | 7/10/11 | core; Asio/Beast/OpenSSL and message transports |
-| `libs/interop` | 9 | dataset/research public records; pybind11/Arrow privately |
-| `libs/observability` | 1 | core; spdlog/fmt, Prometheus, optional OpenTelemetry/Tracy |
+| `libs/transport` | 7/10/11 | core; Tokio/reqwest/tokio-tungstenite/rustls and message transports |
+| `libs/interop` | 9 | dataset/research public records; PyO3/Arrow privately |
+| `libs/observability` | 1 | project structured logger, Prometheus, optional OpenTelemetry/Tracy |
 | `libs/security` | 1/6 | core; approved signature/secure-value primitives for plugins/models/artifacts |
 | `libs/auth` | 7/10/11 | core, security; approved secret providers and control identities |
 | `libs/api` | 7/10 | core and transport-neutral resource records |
@@ -90,4 +90,4 @@ The top-level `adapters/` area contains integrations outside reusable domain lib
 
 ## Cross-cutting packages
 
-Tests and fixtures start in phase 0. Accepted ADRs, canonical schemas, CMake, dependency lock, formatting, static analysis, CI, documentation, licenses/SBOM and benchmark harness start in phase 1. Benchmarks and real-execution calibration precede optimization promotion. High availability/DR evidence gates broader live availability. `architecture/implementation-gap-matrix.md` and `architecture/production-readiness.md` remain synchronized with this manifest.
+Tests and fixtures start in phase 0. Accepted ADRs, canonical schemas, Cargo, dependency lock, formatting, static analysis, CI, documentation, licenses/SBOM and benchmark harness start in phase 1. Benchmarks and real-execution calibration precede optimization promotion. High availability/DR evidence gates broader live availability. `architecture/implementation-gap-matrix.md` and `architecture/production-readiness.md` remain synchronized with this manifest.
