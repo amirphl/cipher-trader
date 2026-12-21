@@ -1,23 +1,36 @@
-# Dependency management plan
+# Dependency management
 
 ## Policy
 
-Conan 2 lockfiles and profiles pin native dependencies. Every dependency has owner, purpose, version/range, source, checksum, license, transitive inventory, CVE policy, platform availability, update cadence, and hot-path classification. System dependencies are limited to compiler, CMake, Ninja, Conan, and OS SDK where practical.
+Cargo resolves the Rust workspace and `Cargo.lock` pins every direct and transitive package. `rust-toolchain.toml` pins Rust 1.100.0, rustfmt, and Clippy. Every dependency needs an owner, purpose, locked version, source, checksum, license, transitive inventory, security policy, platform support, update cadence, and hot-path classification.
 
-## Approved role mapping
+CI uses `cargo fetch --locked`, `cargo build --workspace --locked`, `cargo test --workspace --locked`, and `cargo metadata --format-version 1 --locked`. A build that changes the lockfile fails rather than silently selecting new packages.
 
-Use C++23/`std::ranges` internally where Python used pydash/fnc/dotenv/aiofiles/timeloop-style conveniences. Use `std::chrono` plus `date/tz`; CLI11; xtensor; Eigen; Boost.Math; Arrow C++/Parquet; DuckDB C API; libpqxx; Boost.Asio/Beast; OpenSSL; simdjson and low-volume nlohmann/json; Drogon; redis-plus-plus/hiredis only outside trading state; jwt-cpp; libsodium; libsecp256k1; Trust Wallet Core after DEX security review; msgpack-c; tabulate; GoogleTest/Mock; Google Benchmark; Taskflow; ONNX Runtime; optional MLpack/Matplot++; pybind11; QuickFIX; QuantLib; prometheus-cpp; OpenTelemetry; zstd; and Clang libFuzzer.
+## Approved roles
 
-Eliminate blinker, wsaccel, statsmodels, joblib in native runtime, starkbank-ecdsa duplication, jesse-rust after parity, Uvicorn, Ray, and ORM coupling. Retain Optuna, official MCP SDK, and arbitrary sklearn training only in isolated temporary Python sidecars. Python is never embedded in `traderd`.
+The current foundation uses Clap, Serde/serde_json, RustCrypto SHA-256/HMAC, subtle, zeroize, Criterion, and libfuzzer-sys through cargo-fuzz. Future module selections follow `third-party.md`: Tokio, reqwest, tokio-tungstenite, Axum, sqlx, arrow-rs/parquet, DuckDB bindings, ndarray/nalgebra/statrs, RustCrypto/ring/rustls, jsonwebtoken, rmp-serde, comfy-table, Rayon, PyO3, and `ort` are role candidates rather than blanket authorization to add every crate.
 
-## Addendum candidates requiring evaluation
+Use Rust iterators and project-owned types instead of pydash/fnc-style packages. Remove Uvicorn, wsaccel, statsmodels, joblib in native artifacts, duplicate ECDSA stacks, and ORM/domain coupling. Retain Optuna, official MCP SDK, and arbitrary sklearn training only in isolated temporary Python sidecars. Python is never embedded in `traderd`.
 
-`extra.md` introduces candidates, not automatic approvals: Random123/Philox for cross-platform addressable RNG, Google Highway for selectively measured SIMD kernels, Tracy for compile-time optional profiling, oneTBB for bounded task arenas/NUMA-aware research scheduling, mimalloc or jemalloc for profile-specific allocator experiments, and Aeron/Aeron Archive for future separated low-latency processes. `architecture/low-latency-live.md` additionally requires measured review for PGO/post-link tools, huge pages and kernel-bypass/user-space networking. Distributed object storage and frontend frameworks are selected only by their owning ADRs. Portfolio construction, scenario risk, model governance and TCA initially reuse approved Eigen/Boost.Math/native components; no new universal dependency is mandated. Each candidate must pass the same license, security, platform, lockfile, footprint and benchmark review. Scalar/native, system-allocator, in-process and Unix-socket paths remain functional; none of these candidates becomes a universal dependency merely because an extension seam exists.
+## FFI and native dependencies
 
-## Current foundation inventory
+DuckDB, ONNX Runtime, QuickFIX, QuantLib, Aeron, and similar native libraries require an ADR when no Rust implementation meets the contract. The adapter must pin the upstream version, wrap ownership safely, keep native types behind the boundary, and run platform/ABI/sanitizer tests. Language-neutral C interfaces and third-party implementation languages do not change the Rust-only production source policy.
 
-The initial lockfile covers CLI11 2.6.2, fmt 12.1.0, spdlog 1.17.0, GoogleTest 1.17.0, and Google Benchmark 1.9.4. Profiles live under `conan/profiles` for Linux GCC 14, Linux Clang 18, and macOS ARM64 Apple Clang. CI requires `--lockfile conan.lock`; local CMake fallback is diagnostic only and is not release provenance. The 2026-12-14 Conan Center HTTP 403 prevented lock generation and is recorded in the IP-01 evidence.
+## Extension candidates
 
-## Review
+Portable SIMD, profiling, alternate allocators, distributed transport, object storage, GPU execution, and frontend packages require measured justification and owning ADRs. Scalar/native, system-allocator, and in-process paths remain available for differential verification. No extension becomes a universal dependency because a trait or feature seam exists.
 
-No convenience package is added merely to imitate a Python API. Prefer small Jesse abstractions where the need is narrow. Updates run unit/integration/parity/fuzz/license and performance gates, with special scrutiny for timezone, NumPy-reference, crypto, network, storage-format, and ABI behavior.
+## Evidence
+
+Generate supply-chain artifacts from locked Cargo metadata:
+
+```sh
+cargo metadata --format-version 1 --locked > build/cargo-graph.json
+python3 tools/dependency_evidence.py --graph build/cargo-graph.json --toolchain "$(rustc --version)" --output-dir build/evidence
+```
+
+The tool validates package and resolve-node identities, licenses, and dependency edges. It emits a deterministic dependency graph, CycloneDX 1.6 SBOM with `pkg:cargo` URLs, license inventory, and provenance containing the actual Rust toolchain and graph SHA-256.
+
+## Updates
+
+No convenience crate is added merely to imitate a Python API. Updates intentionally change `Cargo.lock` and run unit, integration, parity, fuzz, license, and performance gates. Timezone, numerical-reference, crypto, network, storage-format, and FFI changes require additional domain review. Historical Conan lockfile generation failures remain in old evidence only and are not current Cargo supply-chain status.
