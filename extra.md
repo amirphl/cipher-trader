@@ -1,10 +1,10 @@
-# Additional Engineering Report: Missing Pieces for a High-Performance, Extensible Jesse C++23 Rewrite
+# Additional Engineering Report: Missing Pieces for a High-Performance, Extensible Jesse Rust edition 2024 Rewrite
 
 After reconsidering the previous architecture and dependency plans specifically from the perspective of **quantitative researchers, quant developers, and professional algorithmic traders**, there are several important systems that should be added.
 
 The biggest conceptual change I would make is this:
 
-> Jesse should not merely become a faster C++ version of Jesse. It should become a **multi-asset quantitative research and execution platform with a deterministic trading kernel**.
+> Jesse should not merely become a faster Rust version of Jesse. It should become a **multi-asset quantitative research and execution platform with a deterministic trading kernel**.
 
 The core design should optimize simultaneously for:
 
@@ -283,14 +283,14 @@ Never silently continue with a corrupted order book.
 
 Add:
 
-```cpp
-enum class FeedHealth {
+```rust
+enum FeedHealth {
     Healthy,
     Stale,
     GapDetected,
     Recovering,
-    Unavailable
-};
+    Unavailable,
+}
 ```
 
 ---
@@ -348,15 +348,15 @@ Add:
 
 ```text
 libs/reference_data/
-├── asset.hpp
-├── currency.hpp
-├── instrument.hpp
-├── contract.hpp
-├── venue.hpp
-├── calendar.hpp
-├── fee_schedule.hpp
-├── margin_schedule.hpp
-└── symbology.hpp
+├── asset.rs
+├── currency.rs
+├── instrument.rs
+├── contract.rs
+├── venue.rs
+├── calendar.rs
+├── fee_schedule.rs
+├── margin_schedule.rs
+└── symbology.rs
 ```
 
 An instrument is not just:
@@ -405,10 +405,10 @@ Never make string symbols the real identifier.
 
 Use something like:
 
-```cpp
+```rust
 struct InstrumentId {
-    uint64_t value;
-};
+    value: u64,
+}
 ```
 
 Then maintain aliases:
@@ -440,13 +440,13 @@ For serious latency research, one timestamp is insufficient.
 
 Market events should potentially carry:
 
-```cpp
+```rust
 struct EventTimestamp {
-    Timestamp exchange_time;
-    Timestamp gateway_receive_time;
-    Timestamp normalized_time;
-    MonotonicTime local_receive_time;
-};
+    exchange_time: ExchangeEventTime,
+    gateway_receive_time: GatewayReceiveTime,
+    normalized_time: NormalizedTime,
+    local_receive_time: LocalReceiveMonotonic,
+}
 ```
 
 Eventually Linux deployments can additionally capture kernel or NIC receive timestamps.
@@ -479,12 +479,12 @@ Add:
 
 ```text
 libs/time/
-├── clock.hpp
-├── real_clock.hpp
-├── simulated_clock.hpp
-├── monotonic_clock.hpp
-├── exchange_clock.hpp
-└── synchronization_monitor.hpp
+├── clock.rs
+├── real_clock.rs
+├── simulated_clock.rs
+├── monotonic_clock.rs
+├── exchange_clock.rs
+└── synchronization_monitor.rs
 ```
 
 Monitor:
@@ -568,14 +568,13 @@ Different researchers can select fidelity versus speed.
 
 Add first-class:
 
-```cpp
-class LatencyModel {
-public:
-    virtual Duration market_data_latency(...) = 0;
-    virtual Duration strategy_latency(...) = 0;
-    virtual Duration order_gateway_latency(...) = 0;
-    virtual Duration venue_ack_latency(...) = 0;
-};
+```rust
+trait LatencyModel {
+    fn market_data_latency(&self, event: &MarketDataEvent) -> Duration;
+    fn strategy_latency(&self, callback: &StrategyCallback) -> Duration;
+    fn order_gateway_latency(&self, order: &OrderIntent) -> Duration;
+    fn venue_ack_latency(&self, order: &OrderIntent) -> Duration;
+}
 ```
 
 Models:
@@ -698,8 +697,8 @@ Researchers should be able to choose.
 
 A strategy doing this:
 
-```cpp
-while (true) {}
+```rust
+loop {}
 ```
 
 must not silently freeze trading.
@@ -724,7 +723,7 @@ for isolated strategy processes.
 
 ---
 
-# 17. C++ Strategy SDK
+# 17. Rust Strategy SDK
 
 Create a separately versioned:
 
@@ -736,15 +735,16 @@ It should expose only stable public APIs.
 
 For example:
 
-```cpp
-#include <jesse/strategy.hpp>
+```rust
+use cipher_strategy::{BarEvent, Strategy, StrategyContext};
 
-class Momentum final : public jesse::Strategy {
-public:
-    void on_bar(
-        const jesse::BarEvent& bar,
-        jesse::StrategyContext& ctx) override;
-};
+struct Momentum;
+
+impl Strategy for Momentum {
+    fn on_bar(&mut self, bar: &BarEvent, ctx: &mut StrategyContext) {
+        // strategy behavior uses only the public context
+    }
+}
 ```
 
 A strategy should not include:
@@ -752,7 +752,7 @@ A strategy should not include:
 ```text
 internal OMS headers
 database headers
-Boost.Asio
+Tokio
 Redis
 PostgreSQL
 engine internals
@@ -764,7 +764,7 @@ This boundary is crucial for future compatibility.
 
 # 18. Python Research SDK is still important
 
-Even though the engine should be rewritten fully in C++, I would absolutely provide:
+Even though the engine should be rewritten fully in Rust, I would absolutely provide:
 
 ```python
 import jesse
@@ -772,7 +772,7 @@ import jesse
 result = jesse.backtest(...)
 ```
 
-through pybind11.
+through PyO3.
 
 Why?
 
@@ -789,17 +789,17 @@ PyTorch
 statsmodels
 ```
 
-Forcing researchers to write every exploratory experiment in C++ would materially reduce adoption.
+Forcing researchers to write every exploratory experiment in Rust would materially reduce adoption.
 
 The architecture should therefore be:
 
 ```text
 Jupyter / Python
       │
-    pybind11
+    PyO3
       │
       ▼
-   C++ Engine
+   Rust Engine
 ```
 
 not:
@@ -808,7 +808,7 @@ not:
 Python implementation of engine
 ```
 
-pybind11 can expose native buffers directly to NumPy without copying in suitable layouts. ([Pybind11 Documentation][2])
+PyO3 can expose native buffers directly to NumPy without copying in suitable layouts. ([Pybind11 Documentation][2])
 
 ---
 
@@ -817,7 +817,7 @@ pybind11 can expose native buffers directly to NumPy without copying in suitable
 Use Apache Arrow as the lingua franca between:
 
 ```text
-C++ research engine
+Rust research engine
 Python
 DuckDB
 Parquet
@@ -829,7 +829,7 @@ Arrow is explicitly designed as a cross-language columnar format and supports ze
 For example:
 
 ```text
-C++ Backtest
+Rust Backtest
       │
       ▼
 Arrow RecordBatch
@@ -842,7 +842,7 @@ Python DuckDB  Parquet
 Avoid:
 
 ```text
-C++ → JSON → Python
+Rust → JSON → Python
 ```
 
 for large datasets.
@@ -969,7 +969,7 @@ For every backtest:
   "strategy_sha256": "...",
   "config_sha256": "...",
   "dataset_sha256": "...",
-  "compiler": "clang-20",
+  "compiler": "rustc 1.100.0",
   "cpu": "x86_64-avx2",
   "seed": 91283476
 }
@@ -983,9 +983,9 @@ This is a major feature for academic and institutional researchers.
 
 Do not rely blindly on:
 
-```cpp
-std::random_device
-std::normal_distribution
+```text
+platform entropy devices
+implementation-defined distribution transforms
 ```
 
 for reproducible Monte Carlo work.
@@ -1063,7 +1063,7 @@ Never enable `-ffast-math` globally on a trading engine.
 
 # 26. SIMD abstraction
 
-C++23 does not yet give you the C++26 `std::simd` ecosystem as a portable baseline.
+Rust edition 2024 on the pinned stable toolchain does not provide stable `std::simd` as a portable baseline.
 
 I would use:
 
@@ -1073,7 +1073,7 @@ compiler autovectorization first
 
 and selectively use a portable SIMD layer for important kernels.
 
-Google Highway is designed to provide portable C++ SIMD/vector intrinsics across instruction sets. ([GitHub][5])
+Use a reviewed portable SIMD crate such as `wide`, or scoped architecture intrinsics after safety review. ([GitHub][5])
 
 Potential targets:
 
@@ -1135,7 +1135,7 @@ object pools
 ring buffers
 small-vector optimization
 flat containers
-std::pmr
+Rust arena/pool crates selected by measured review
 ```
 
 for hot paths.
@@ -1203,14 +1203,14 @@ Example:
 
 Bad:
 
-```cpp
-std::unordered_map<std::string, Position>
+```rust
+HashMap<String, Position>
 ```
 
 Better:
 
-```cpp
-std::vector<Position> positions;
+```rust
+Vec<Position>
 ```
 
 indexed by:
@@ -1227,19 +1227,19 @@ Do not put rarely accessed metadata next to data read on every tick.
 
 Example:
 
-```cpp
+```rust
 struct OrderHot {
-    Price price;
-    Quantity quantity;
-    OrderState state;
-    Side side;
-};
+    price: Price,
+    quantity: Quantity,
+    state: OrderState,
+    side: Side,
+}
 
 struct OrderCold {
-    std::string exchange_order_id;
-    std::string comment;
-    Metadata metadata;
-};
+    exchange_order_id: String,
+    comment: String,
+    metadata: Metadata,
+}
 ```
 
 This improves cache locality.
@@ -1261,7 +1261,7 @@ Provide optional:
 --research-workers
 ```
 
-oneTBB, for example, provides task arenas with explicit concurrency and NUMA-node constraints. ([oneapi-spec.uxlfoundation.org][7])
+Rayon, for example, provides task arenas with explicit concurrency and NUMA-node constraints. ([oneapi-spec.uxlfoundation.org][7])
 
 Typical serious deployment:
 
@@ -1365,7 +1365,7 @@ Deduplicate identical computations within a session.
 
 Indicators should provide:
 
-```cpp
+```rust
 indicator.update(new_value);
 ```
 
@@ -1540,7 +1540,7 @@ I recommend:
 | Durable events                       | versioned SBE/Protobuf |
 | Human reports                        | JSON/CSV               |
 
-Simple Binary Encoding is specifically designed as a high-performance message codec and generates C++ codecs; Binance itself now publishes a C++ SBE sample application for its API. ([GitHub][8])
+Simple Binary Encoding is specifically designed as a high-performance message codec and generates Rust codecs; Binance itself now publishes a Rust SBE sample application for its API. ([GitHub][8])
 
 That makes SBE worth supporting as a first-class protocol module.
 
@@ -1607,8 +1607,8 @@ Do not make Aeron mandatory.
 
 But create an internal:
 
-```cpp
-class MessageTransport
+```rust
+trait MessageTransport
 ```
 
 abstraction.
@@ -1664,7 +1664,7 @@ message type
 compatibility rules
 ```
 
-Never persist raw C++ structs.
+Never persist raw Rust structs.
 
 ---
 
@@ -1743,9 +1743,9 @@ User strategies may contain internal state.
 
 Provide:
 
-```cpp
-virtual void save_state(StateWriter&);
-virtual void load_state(StateReader&);
+```rust
+fn save_state(&self, writer: &mut dyn StateWriter) -> Result<(), StateError>;
+fn load_state(&mut self, reader: &mut dyn StateReader) -> Result<(), StateError>;
 ```
 
 or a strongly typed equivalent.
@@ -1791,10 +1791,8 @@ Design for it.
 
 Every live adapter should implement:
 
-```cpp
-ReconciliationReport reconcile(
-    const LocalState&,
-    const VenueState&);
+```rust
+fn reconcile(local: &LocalState, venue: &VenueState) -> ReconciliationReport;
 ```
 
 It should compare:
@@ -2490,8 +2488,8 @@ volatility bars
 
 Create generic:
 
-```cpp
-class Aggregator
+```rust
+trait Aggregator
 ```
 
 rather than only:
@@ -2730,15 +2728,15 @@ Development can permit unsigned plugins.
 
 Do not rely on every developer remembering:
 
-```cpp
-logger.info("api_secret={}", secret);
+```rust
+logger.log(Level::Info, "api_secret", &[Field::secret("api_secret", &secret)]);
 ```
 
 should not happen.
 
 Create:
 
-```cpp
+```rust
 SecretString
 ```
 
@@ -2883,7 +2881,7 @@ The core high-performance path should eventually look approximately:
 NIC
  │
  ▼
-Asio/venue decoder
+Tokio/venue decoder
  │
  ▼
 Normalized Event
@@ -2951,7 +2949,7 @@ worker worker         worker
       Experiment store
 ```
 
-Arrow's C++ Parquet reader supports batched reading and threaded column decoding, which fits this type of research pipeline well. ([Apache Arrow][11])
+Arrow's Rust Parquet reader supports batched reading and threaded column decoding, which fits this type of research pipeline well. ([Apache Arrow][11])
 
 ---
 
@@ -2977,7 +2975,7 @@ Do spend time removing allocation from book processing.
 
 # 95. New architecture quality gates
 
-Before Jesse C++ is considered production-ready, I would require quantitative targets in addition to functional tests.
+Before Jesse Rust is considered production-ready, I would require quantitative targets in addition to functional tests.
 
 Example—not final numbers, but this type of specification:
 
@@ -2996,7 +2994,7 @@ Example—not final numbers, but this type of specification:
 | API crash             | trader remains running                |
 | Backtest performance  | benchmark regression limit            |
 | Event hot path        | bounded allocations                   |
-| Release               | ASan/UBSan clean                      |
+| Release               | ASan/Miri clean                      |
 | Parsers               | fuzz-tested                           |
 | Plugins               | ABI version checked                   |
 
@@ -3073,7 +3071,7 @@ If I had to narrow this report to the **ten items most missing from the original
 3. **Reference data and permanent instrument/symbology IDs.**
 4. **Microstructure-aware fills, latency, queue position and transaction-cost modeling.**
 5. **Immutable dataset versioning + experiment/reproducibility manifests.**
-6. **C++ core with high-quality Python/Jupyter bindings for researchers.**
+6. **Rust core with high-quality Python/Jupyter bindings for researchers.**
 7. **Streaming/incremental indicator and feature computation graph.**
 8. **Record/replay event journaling for live debugging and recovery.**
 9. **Explicit performance engineering: SIMD, cache layout, allocations, CPU/NUMA, benchmark CI.**
@@ -3081,7 +3079,7 @@ If I had to narrow this report to the **ten items most missing from the original
 
 Those additions would move the project from:
 
-> “Jesse rewritten in C++”
+> “Jesse rewritten in Rust”
 
 to something much closer to:
 
@@ -3112,7 +3110,7 @@ The implementation-readiness review adds the following requirements to the origi
 17. Admit accelerated replay only through explicit strategy/workload eligibility, differential fingerprints and visible canonical fallback.
 
 [1]: https://docs.kernel.org/networking/timestamping.html?utm_source=chatgpt.com "Timestamping — The Linux Kernel documentation"
-[2]: https://pybind11.readthedocs.io/_/downloads/en/latest/pdf/?utm_source=chatgpt.com "pybind11 Documentation"
+[2]: https://PyO3.readthedocs.io/_/downloads/en/latest/pdf/?utm_source=chatgpt.com "PyO3 Documentation"
 [3]: https://arrow.apache.org/docs/?utm_source=chatgpt.com "Apache Arrow — Apache Arrow v25.0.1"
 [4]: https://github.com/lemire/random123/blob/master/include/Random123/philox.h?utm_source=chatgpt.com "random123/include/Random123/philox.h at master · lemire/random123 · GitHub"
 [5]: https://github.com/google/highway/blob/master/docs/index.rst?utm_source=chatgpt.com "highway/docs/index.rst at master · google/highway · GitHub"
