@@ -47,10 +47,10 @@ The main expansion order is:
 
 **Implement together**
 
-- Root CMake targets/presets, Conan profiles/lock, formatting, warnings, clang-tidy, sanitizer/fuzz/coverage/benchmark presets and install-tree checks.
+- Root Cargo workspace, pinned toolchain and lockfile, rustfmt, Clippy with warnings denied, sanitizer/fuzz/coverage/benchmark jobs, and external Cargo consumer checks.
 - `cmake/PLAN.md`, `delivery/build-and-developer-experience.md`, `delivery/dependencies.md` and `delivery/ci.md` required tooling.
 - Minimal `libs/core` error/result and build-version records, `libs/observability` startup/logging contracts, and `apps/jesse` version/doctor/config-command skeleton.
-- GoogleTest/GoogleMock, benchmark harness, dependency-graph check, SBOM/license/provenance jobs and baseline artifact storage.
+- Rust built-in tests and trait-based test doubles, benchmark harness, dependency-graph check, SBOM/license/provenance jobs and baseline artifact storage.
 
 **Depends on:** IP-00 fixture identity so CI can attach oracle/baseline metadata.
 
@@ -112,7 +112,7 @@ The main expansion order is:
 - `libs/aggregation`: time bars and generic aggregator contracts needed by the fixture; other bar-family contracts remain versioned extensions.
 - `libs/data_quality`: live/historical rules and quality reports.
 - `libs/dataset`: immutable versions, catalog, lineage, quality gates and query contracts, including reserved alternative-data revision/availability fields.
-- `libs/storage`: Arrow/Parquet schemas/readers, DuckDB C API adapter and SoA conversion.
+- `libs/storage`: Arrow/Parquet schemas/readers, DuckDB Rust bindings adapter and SoA conversion.
 - `adapters/marketdata/custom-files` and one selected historical importer with shared half-open-range/cursor contracts.
 - Atomic staged dataset publication; physical compaction remains IP-17.
 
@@ -144,7 +144,7 @@ The main expansion order is:
 
 - `libs/strategy`: advanced callbacks, controlled context/scopes, parameters, subscriptions, timers, annotations, model/feature ports, `SimpleStrategy`, lifecycle and state writer/reader.
 - In-process runtime first; isolated strategy transport follows after the worker protocol but callback containment/watchdog contracts are implemented now.
-- `libs/plugin`: C ABI, C++ RAII SDK, manifest/discovery/trust, lifecycle and compiled compatibility fixture plugins for strategy/indicator/venue ports.
+- `libs/plugin`: C ABI, Rust RAII SDK, manifest/discovery/trust, lifecycle and compiled compatibility fixture plugins for strategy/indicator/venue ports.
 - Strategy/plugin/config/state schemas, usability example and representative Jesse test strategies.
 
 **Depends on:** IP-06 complete command/query surface.
@@ -189,7 +189,7 @@ The main expansion order is:
 **Implement together**
 
 - `libs/protocols`: bounded HTTP/WebSocket/JSON and selected binary codecs required by one venue.
-- `libs/transport`: Asio/Beast/TLS, deadlines/cancellation, rate limits, reconnect, backpressure and health.
+- `libs/transport`: Tokio/reqwest/tokio-tungstenite/TLS, deadlines/cancellation, rate limits, reconnect, backpressure and health.
 - `libs/auth`: venue credential references and read-only public/private preparation; no DEX keys.
 - One selected `adapters/cex/<venue>` catalog/public-feed implementation with frozen official protocol notes and captured payloads.
 - `apps/recorderd`, raw/normalized correlation and live data quality/time synchronization.
@@ -447,7 +447,7 @@ For each unit record owner, branch/changeset, schema/ADR versions, completed pac
 ## Current execution status
 
 - **IP-00 — Blocked:** probe and pure normalization tooling are implemented; real fixture generation/verification awaits a compatible pre-provisioned external reference environment.
-- **IP-01 — Gate evidence ready:** native C++23 libraries, CLI, bootstrap, locked dependencies, complete remote CI and install-tree consumer are green in run `49184325186`; owner review remains open.
-- **IP-02 — Gate evidence ready:** all planned exact-value, time, RNG, scalar-SIMD, security, event, foundational-schema, compatibility, local and remote compiler tests pass in run `49184325186`, including fuzz, benchmarks, formatting, and static analysis; owner review remains open.
+- **IP-01 — In progress:** the Rust workspace, CLI, bootstrap, locked dependencies, CI definition, and external Cargo consumer are implemented; new remote CI evidence and owner review remain open.
+- **IP-02 — In progress:** exact-value, time, RNG, scalar-SIMD, security, event, foundational-schema, and compatibility code is ported to Rust with local tests and vectors; new remote sanitizer/fuzz/matrix evidence and owner review remain open.
 
 Detailed local evidence and blocker identities live in `delivery/evidence/ip-00-ip-01.md` and `delivery/evidence/ip-02.md`. No unit is marked `Promoted` by source presence or local tests alone.
