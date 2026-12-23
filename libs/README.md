@@ -1,6 +1,6 @@
 # Library implementation plans
 
-Each planned library becomes an independent CMake target with a public include surface, private implementation, colocated unit tests, explicit dependencies, and no application singleton. This step remains documentation-only; implementation follows `delivery/first-vertical-slice.md` and the canonical artifact catalog.
+Each planned library becomes an independent Cargo package with a deliberate `src/lib.rs` public surface, private implementation modules, colocated Rust tests, explicit dependencies, and no application singleton. The eight foundation libraries are implemented; remaining packages follow `delivery/first-vertical-slice.md` and the canonical artifact catalog.
 
 | Library | Principal submodules |
 | --- | --- |
@@ -52,6 +52,6 @@ Each planned library becomes an independent CMake target with a public include s
 | `auth` | secret references/providers, credentials, API identity/authorization, signer ports |
 | `security` | redacting secret values and artifact/plugin/model trust primitives |
 | `api` | versioned DTOs, commands/queries, job/session/risk/model resources, WS topics, legacy adapter |
-| `plugin` | versioned C ABI, C++ SDK wrapper, manifests, discovery, capabilities, lifecycle |
+| `plugin` | versioned C ABI, Rust SDK wrapper, manifests, discovery, capabilities, lifecycle |
 
 The public dependency matrix is maintained in `architecture/boundaries.md`. Where parent and child plans differ, the stricter invariant applies until an ADR explicitly changes it. `architecture/implementation-gap-matrix.md` maps the added professional-platform libraries to tests and delivery gates.
