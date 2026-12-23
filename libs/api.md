@@ -20,4 +20,4 @@ Topics use versioned envelopes, sequence/cursor, snapshot plus delta semantics, 
 
 ## Verification
 
-Schema/contract tests cover every controller family, negative validation, auth, status mapping, finite numbers, pagination, idempotency, concurrency versions, WS recovery, and backward compatibility. DTOs do not depend on Drogon, PostgreSQL, or domain internals.
+Schema/contract tests cover every controller family, negative validation, auth, status mapping, finite numbers, pagination, idempotency, concurrency versions, WS recovery, and backward compatibility. DTOs do not depend on Axum, PostgreSQL, or domain internals.
