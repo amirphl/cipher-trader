@@ -14,7 +14,7 @@ Aggregation is clock/calendar aligned and consumes only observed events. Empty m
 
 ## Storage shape and performance
 
-Hot research series use compact native structure-of-arrays with timestamps and numeric columns; live state uses bounded windows and validated books. Arrow/Parquet/DuckDB types remain in storage adapters. simdjson payload objects remain in venue adapters.
+Hot research series use compact native structure-of-arrays with timestamps and numeric columns; live state uses bounded windows and validated books. Arrow/Parquet/DuckDB types remain in storage adapters. simd-json payload objects remain in venue adapters.
 
 ## Migration and proof
 
