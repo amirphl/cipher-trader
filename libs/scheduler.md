@@ -6,7 +6,7 @@ Own topology-aware scheduling and quotas for sessions and research tasks. It coo
 
 ## Policy
 
-Parallelism layers are explicit: experiments, trials, symbols and vector kernels. A resource plan prevents nested oversubscription and records affinity/NUMA decisions. Standard profiles remain portable; pinning and NUMA placement are optional measured optimizations, potentially using oneTBB behind a private adapter.
+Parallelism layers are explicit: experiments, trials, symbols and vector kernels. A resource plan prevents nested oversubscription and records affinity/NUMA decisions. Standard profiles remain portable; pinning and NUMA placement are optional measured optimizations, potentially using Rayon behind a private adapter.
 
 ## Verification
 
